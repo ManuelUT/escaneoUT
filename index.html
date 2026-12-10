@@ -66,27 +66,16 @@
         <div class="search-results hidden" id="searchResults" role="listbox"></div>
       </div>
 
-      <!-- VISTA 1: INICIO (ESCANEAR QR Y ELEGIR MESA) -->
+      <!-- VISTA 1: INICIO (CÁMARA SIEMPRE VISIBLE Y SELECTOR DE 8 MESAS) -->
       <section id="scannerView" class="scanner-section">
-        <!-- Botón principal claro para escanear QR -->
-        <button type="button" class="btn-hero-scan" id="btnOpenScanner">
-          <span class="hero-scan-icon" aria-hidden="true">📷</span>
-          <span class="hero-scan-text">
-            <strong>Escanear código de la mesa</strong>
-            <small>Toca aquí para abrir la cámara</small>
-          </span>
-        </button>
-
-        <!-- Panel desplegable del Escáner QR (oculto hasta que se toque el botón) -->
-        <div class="scanner-panel hidden" id="scannerPanel">
+        <!-- Panel de Escáner QR siempre visible -->
+        <div class="scanner-panel" id="scannerPanel">
           <div class="scanner-panel-header">
             <div>
-              <h2>Escanear código QR</h2>
-              <p>Apunta la cámara al cuadro impreso en la mesa</p>
+              <h2>📷 Escáner de Mesa</h2>
+              <p>Apunta al código QR de la mesa para abrir su lista</p>
             </div>
-            <button type="button" class="btn-close-scanner" id="btnCloseScanner" aria-label="Cerrar cámara">
-              ✕ Cerrar
-            </button>
+            <span class="camera-live-pill" id="cameraLivePill">En espera</span>
           </div>
 
           <div class="camera-container" id="cameraBox">
@@ -94,9 +83,10 @@
             <div class="scan-target-overlay">
               <div class="scan-target-box"></div>
             </div>
-            <div class="camera-placeholder" id="cameraPlaceholder">
+            <div class="camera-placeholder" id="cameraPlaceholder" role="button" tabindex="0"
+              aria-label="Encender cámara">
               <div class="cam-circle-icon">📷</div>
-              <p id="cameraStatusText">Preparando cámara...</p>
+              <p id="cameraStatusText">Encendiendo cámara...</p>
             </div>
           </div>
 
@@ -135,7 +125,7 @@
       <section id="resultView" class="result-section hidden">
         <div class="result-top-bar">
           <button type="button" class="btn-return-scan" id="btnBackToScan">
-            ← Ver todas las mesas
+            ← 📷 Escáner / Mesas
           </button>
           <span class="scan-status-tag" id="scanPill">📍 Mesa 1</span>
         </div>

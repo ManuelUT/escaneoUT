@@ -185,6 +185,9 @@ let reanudarCamaraAlCerrarModalQr = false;
 // Variables de control de cámara
 let videoStream = null;
 let escaneando = false;
+let iniciandoCamara = false;
+let cancelarInicioCamara = false;
+let camaraPausadaManualmente = false;
 let animFrameId = null;
 let ultimoEscaneoMs = 0;
 
@@ -193,13 +196,11 @@ const customLogoImg = document.getElementById('customLogoImg');
 const defaultBlocksLogo = document.getElementById('defaultBlocksLogo');
 const scannerView = document.getElementById('scannerView');
 const resultView = document.getElementById('resultView');
-const btnOpenScanner = document.getElementById('btnOpenScanner');
-const scannerPanel = document.getElementById('scannerPanel');
-const btnCloseScanner = document.getElementById('btnCloseScanner');
 const qrVideo = document.getElementById('qrVideo');
 const qrCanvas = document.getElementById('qrCanvas');
 const cameraPlaceholder = document.getElementById('cameraPlaceholder');
 const cameraStatusText = document.getElementById('cameraStatusText');
+const cameraLivePill = document.getElementById('cameraLivePill');
 const btnToggleCamera = document.getElementById('btnToggleCamera');
 const qrFileInput = document.getElementById('qrFileInput');
 const btnBackToScan = document.getElementById('btnBackToScan');
@@ -567,6 +568,16 @@ if (navigator.storage && navigator.storage.persist) {
   });
 }
 
+function hayModalAbierto() {
+  return (
+    !confirmModal.classList.contains('hidden') ||
+    !qrModal.classList.contains('hidden') ||
+    !unknownQrModal.classList.contains('hidden') ||
+    !settingsModal.classList.contains('hidden') ||
+    !resetModal.classList.contains('hidden')
+  );
+}
+
 window.addEventListener('pagehide', () => {
   detenerCamara();
   guardarDatosAPruebaDeFallos(false, ultimaActualizacion);
@@ -576,6 +587,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     detenerCamara();
     guardarDatosAPruebaDeFallos(false, ultimaActualizacion);
+  } else if (
+    document.visibilityState === 'visible' &&
+    !scannerView.classList.contains('hidden') &&
+    !camaraPausadaManualmente &&
+    !hayModalAbierto()
+  ) {
+    iniciarCamara();
   }
 });
 
@@ -845,7 +863,7 @@ function mostrarModalQrDesconocido(textoQr, veniaDeCamaraEnVivo) {
       reanudarCamaraAlCerrarModalQr = false;
       unknownQrModal.classList.add('hidden');
       emitirConfirmacionSonora();
-      cerrarPanelEscaner();
+      detenerCamara();
       abrirMesa(num, true);
     });
     unknownQrTablesGrid.appendChild(btn);
@@ -878,32 +896,19 @@ function procesarQrDetectado(textoQr, veniaDeCamaraEnVivo = false) {
   }
 
   emitirConfirmacionSonora();
-  cerrarPanelEscaner();
+  detenerCamara();
   abrirMesa(numMesa, true);
 }
 
 /* ==========================================================================
-   NAVEGACIÓN Y CÁMARA QR
+   NAVEGACIÓN Y CÁMARA QR (SIEMPRE VISIBLE EN INICIO)
    ========================================================================== */
-
-function abrirPanelEscaner() {
-  scannerPanel.classList.remove('hidden');
-  btnOpenScanner.classList.add('hidden');
-  iniciarCamara();
-}
-
-function cerrarPanelEscaner() {
-  detenerCamara();
-  scannerPanel.classList.add('hidden');
-  btnOpenScanner.classList.remove('hidden');
-}
-
-btnOpenScanner.addEventListener('click', abrirPanelEscaner);
-btnCloseScanner.addEventListener('click', cerrarPanelEscaner);
 
 function abrirMesa(numMesa, desdeQr = false) {
   if (!estadoMesas[numMesa]) return;
   mesaActual = Number(numMesa);
+
+  detenerCamara();
 
   // Resetear modo corrección y filtro al abrir una mesa
   establecerModoEdicion(false);
@@ -923,40 +928,68 @@ function volverAlEscaner() {
   scannerView.classList.remove('hidden');
   renderizarTodo();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Encender la cámara automáticamente al regresar al inicio
+  camaraPausadaManualmente = false;
+  iniciarCamara();
 }
 
 async function iniciarCamara() {
-  if (escaneando) return;
+  if (escaneando || iniciandoCamara) return;
+  if (scannerView.classList.contains('hidden')) return;
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     cameraStatusText.textContent = 'Tu navegador no permite cámara en vivo. Toca "Tomar foto al código" abajo.';
+    cameraLivePill.textContent = 'Solo foto';
+    cameraLivePill.classList.remove('live');
     return;
   }
 
+  iniciandoCamara = true;
+  cancelarInicioCamara = false;
+
   try {
-    cameraStatusText.textContent = 'Abriendo cámara...';
-    videoStream = await navigator.mediaDevices.getUserMedia({
+    cameraStatusText.textContent = 'Encendiendo cámara...';
+    cameraLivePill.textContent = 'Activando...';
+    cameraLivePill.classList.remove('live');
+
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' } },
       audio: false
     });
 
+    // Si mientras pedíamos permiso se cerró o cambió de vista, detener de inmediato
+    if (cancelarInicioCamara || scannerView.classList.contains('hidden')) {
+      stream.getTracks().forEach((track) => track.stop());
+      iniciandoCamara = false;
+      return;
+    }
+
+    videoStream = stream;
     qrVideo.srcObject = videoStream;
     qrVideo.setAttribute('playsinline', 'true');
     await qrVideo.play();
 
     escaneando = true;
+    iniciandoCamara = false;
+    camaraPausadaManualmente = false;
+
     cameraPlaceholder.classList.add('hidden');
+    cameraLivePill.textContent = '● Activa';
+    cameraLivePill.classList.add('live');
     btnToggleCamera.textContent = '⏹️ Pausar cámara';
     btnToggleCamera.classList.add('stop-mode');
 
     escanearCuadroVideo();
   } catch (err) {
     console.warn('Cámara directa no disponible:', err);
-    cameraStatusText.textContent = 'No se pudo abrir la cámara en vivo. Toca "Tomar foto al código" abajo.';
+    iniciandoCamara = false;
+    detenerCamara('Toca aquí o en "Encender cámara" para activar el escáner');
   }
 }
 
-function detenerCamara() {
+function detenerCamara(mensaje = 'Cámara pausada. Toca aquí para encenderla') {
+  cancelarInicioCamara = true;
   escaneando = false;
   if (animFrameId) {
     cancelAnimationFrame(animFrameId);
@@ -968,7 +1001,9 @@ function detenerCamara() {
   }
   qrVideo.srcObject = null;
   cameraPlaceholder.classList.remove('hidden');
-  cameraStatusText.textContent = 'Toca "Encender cámara" para escanear';
+  cameraStatusText.textContent = mensaje;
+  cameraLivePill.textContent = 'Pausada';
+  cameraLivePill.classList.remove('live');
   btnToggleCamera.textContent = '📷 Encender cámara';
   btnToggleCamera.classList.remove('stop-mode');
 }
@@ -1047,14 +1082,31 @@ qrFileInput.addEventListener('change', (e) => {
 
 btnToggleCamera.addEventListener('click', () => {
   if (escaneando) {
+    camaraPausadaManualmente = true;
     detenerCamara();
   } else {
+    camaraPausadaManualmente = false;
+    iniciarCamara();
+  }
+});
+
+// Tocar directamente el cuadro de la cámara la enciende si está pausada
+cameraPlaceholder.addEventListener('click', () => {
+  if (!escaneando) {
+    camaraPausadaManualmente = false;
+    iniciarCamara();
+  }
+});
+
+cameraPlaceholder.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && !escaneando) {
+    e.preventDefault();
+    camaraPausadaManualmente = false;
     iniciarCamara();
   }
 });
 
 btnBackToScan.addEventListener('click', () => {
-  cerrarPanelEscaner();
   volverAlEscaner();
 });
 
@@ -1095,7 +1147,6 @@ function renderizarPestanas() {
     `;
 
     btn.addEventListener('click', () => {
-      cerrarPanelEscaner();
       abrirMesa(num, false);
     });
     tableTabs.appendChild(btn);
@@ -1394,7 +1445,6 @@ searchInput.addEventListener('input', () => {
 
       btn.addEventListener('click', () => {
         limpiarBusqueda();
-        cerrarPanelEscaner();
         abrirMesa(item.mesa, false);
         if (item.invitado) {
           resaltarInvitadoEnLista(item.invitado.id);
@@ -1556,9 +1606,7 @@ btnResetConfirm.addEventListener('click', () => {
 
     guardarDatosAPruebaDeFallos(false);
 
-    cerrarPanelEscaner();
     volverAlEscaner();
-    renderizarTodo();
     cerrarModalReset();
     mostrarToast('🔄 Todo reiniciado correctamente');
   } else {
@@ -1596,7 +1644,9 @@ function verificarParametroUrl() {
   const num = Number(mesaParam);
   if (num >= 1 && num <= TOTAL_MESAS) {
     abrirMesa(num, true);
+    return true;
   }
+  return false;
 }
 
 if ('serviceWorker' in navigator) {
@@ -1612,4 +1662,7 @@ inicializarLogoPersonalizado();
 renderizarTodo();
 sincronizarDesdeIndexedDBAlIniciar();
 indexarImagenesQrLocales();
-verificarParametroUrl();
+const abrioMesaPorUrl = verificarParametroUrl();
+if (!abrioMesaPorUrl) {
+  iniciarCamara();
+}
