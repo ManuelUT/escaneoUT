@@ -334,7 +334,7 @@ function inicializarLogoPersonalizado() {
 }
 
 /* ==========================================================================
-   MOTOR DE PERSISTENCIA A PRUEBA DE FALLOS (8 MESAS + TIMESTAMP)
+   MOTOR DE PERSISTENCIA A PRUEBA DE FALLOS (8 MESAS + NOMBRES SIEMPRE AL DÍA)
    ========================================================================== */
 
 function leerTimestampLocal() {
@@ -351,29 +351,43 @@ function guardarTimestampLocal(ts) {
   } catch (_) { }
 }
 
+// Sincroniza los nombres oficiales de MESAS_INICIALES preservando asistencia y horas guardadas
 function normalizarAOchoMesas(datos) {
   if (!datos || typeof datos !== 'object') return null;
   const normalizado = {};
 
   for (let i = 1; i <= TOTAL_MESAS; i++) {
-    const mesa = datos[i];
-    if (!mesa || !Array.isArray(mesa.invitados) || mesa.invitados.length === 0) {
+    const mesaGuardada = datos[i];
+    const mesaOficial = MESAS_INICIALES[i];
+    if (!mesaGuardada || !Array.isArray(mesaGuardada.invitados) || mesaGuardada.invitados.length === 0) {
+      return null;
+    }
+    if (mesaGuardada.invitados.some((inv) => !inv || typeof inv !== 'object')) {
       return null;
     }
 
-    const invitadosLimpios = [];
-    for (let idx = 0; idx < mesa.invitados.length; idx++) {
-      const inv = mesa.invitados[idx];
-      if (!inv || typeof inv !== 'object' || typeof inv.nombre !== 'string' || !inv.nombre.trim()) {
-        return null;
+    const porId = new Map();
+    mesaGuardada.invitados.forEach((inv) => {
+      if (typeof inv.id === 'string' && inv.id.trim()) {
+        porId.set(inv.id.trim(), inv);
       }
-      invitadosLimpios.push({
-        id: typeof inv.id === 'string' && inv.id.trim() ? inv.id.trim() : `m${i}-${idx + 1}`,
-        nombre: inv.nombre.trim(),
-        presente: Boolean(inv.presente),
-        hora: typeof inv.hora === 'string' && inv.hora.trim() ? inv.hora.trim() : null
-      });
-    }
+    });
+
+    const invitadosLimpios = mesaOficial.invitados.map((oficial, idx) => {
+      const guardado = porId.get(oficial.id) || mesaGuardada.invitados[idx];
+      const presente = guardado ? Boolean(guardado.presente) : false;
+      const hora =
+        presente && guardado && typeof guardado.hora === 'string' && guardado.hora.trim()
+          ? guardado.hora.trim()
+          : null;
+
+      return {
+        id: oficial.id,
+        nombre: oficial.nombre,
+        presente,
+        hora
+      };
+    });
 
     normalizado[i] = {
       numero: i,
@@ -395,6 +409,9 @@ function cargarDatosConVerificacion() {
   try {
     const primario = normalizarAOchoMesas(JSON.parse(localStorage.getItem(STORAGE_KEY)));
     if (primario && contarTotalInvitados(primario) === totalEsperado) {
+      const serializado = JSON.stringify(primario);
+      localStorage.setItem(STORAGE_KEY, serializado);
+      localStorage.setItem(STORAGE_BACKUP_KEY, serializado);
       return primario;
     }
   } catch (e) {
@@ -405,7 +422,9 @@ function cargarDatosConVerificacion() {
   try {
     const espejo = normalizarAOchoMesas(JSON.parse(localStorage.getItem(STORAGE_BACKUP_KEY)));
     if (espejo && contarTotalInvitados(espejo) === totalEsperado) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(espejo));
+      const serializado = JSON.stringify(espejo);
+      localStorage.setItem(STORAGE_KEY, serializado);
+      localStorage.setItem(STORAGE_BACKUP_KEY, serializado);
       return espejo;
     }
   } catch (e) {
@@ -421,8 +440,9 @@ function cargarDatosConVerificacion() {
 
   const datosNuevos = JSON.parse(JSON.stringify(MESAS_INICIALES));
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(datosNuevos));
-    localStorage.setItem(STORAGE_BACKUP_KEY, JSON.stringify(datosNuevos));
+    const serializado = JSON.stringify(datosNuevos);
+    localStorage.setItem(STORAGE_KEY, serializado);
+    localStorage.setItem(STORAGE_BACKUP_KEY, serializado);
   } catch (_) { }
   return datosNuevos;
 }
