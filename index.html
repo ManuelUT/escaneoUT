@@ -3,8 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ximbal - Control de Mesas</title>
 
   <!-- Configuración PWA para Android y navegadores estándar -->
@@ -36,19 +35,17 @@
           </div>
           <div class="brand-titles">
             <h1 class="brand-title">XIMBAL</h1>
-            <span class="brand-tagline">Donde el territorio se vuelve sabor</span>
+            <span class="brand-tagline">Control de llegada de invitados</span>
           </div>
         </div>
-        <div class="offline-pill" id="storageStatusBadge" title="Estado de memoria a prueba de fallos">
-          🛡️ Guardado Seguro
-        </div>
+        <span class="pending-pill" id="globalPendingStats">Faltan 96</span>
       </div>
 
       <!-- Barra de resumen global de asistencia -->
       <div class="global-progress-card">
         <div class="global-progress-info">
-          <span class="global-progress-label">Asistencia Total (8 Mesas)</span>
-          <span class="brand-subtitle" id="globalStats">0 / 0 confirmados</span>
+          <span class="global-progress-label">Total del evento</span>
+          <span class="brand-subtitle" id="globalStats">0 de 96 llegaron</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="globalProgressBar" style="width: 0%"></div>
@@ -59,133 +56,150 @@
     <!-- TARJETA PRINCIPAL -->
     <main class="main-white-card">
       <!-- Buscador rápido en la parte superior -->
-      <div class="search-bar-wrapper">
-        <span class="search-icon-prefix">🔍</span>
-        <input type="search" id="searchInput" placeholder="Buscar invitado o mesa (1 a 8)..." autocomplete="off" />
-        <div class="search-results hidden" id="searchResults"></div>
+      <div class="search-bar-wrapper" id="searchBarWrapper">
+        <span class="search-icon-prefix" aria-hidden="true">🔍</span>
+        <input type="text" id="searchInput" placeholder="Buscar por nombre o número de mesa..." autocomplete="off"
+          enterkeyhint="search" aria-label="Buscar invitado o mesa" />
+        <button type="button" class="btn-clear-search hidden" id="btnClearSearch" aria-label="Borrar búsqueda">
+          ✕
+        </button>
+        <div class="search-results hidden" id="searchResults" role="listbox"></div>
       </div>
 
-      <!-- VISTA 1: ESCÁNER DE CÓDIGO QR Y SELECTOR DE 8 MESAS -->
+      <!-- VISTA 1: INICIO (ESCANEAR QR Y ELEGIR MESA) -->
       <section id="scannerView" class="scanner-section">
-        <!-- Acceso directo e intuitivo a las 8 mesas arriba para uso rápido -->
+        <!-- Botón principal claro para escanear QR -->
+        <button type="button" class="btn-hero-scan" id="btnOpenScanner">
+          <span class="hero-scan-icon" aria-hidden="true">📷</span>
+          <span class="hero-scan-text">
+            <strong>Escanear código de la mesa</strong>
+            <small>Toca aquí para abrir la cámara</small>
+          </span>
+        </button>
+
+        <!-- Panel desplegable del Escáner QR (oculto hasta que se toque el botón) -->
+        <div class="scanner-panel hidden" id="scannerPanel">
+          <div class="scanner-panel-header">
+            <div>
+              <h2>Escanear código QR</h2>
+              <p>Apunta la cámara al cuadro impreso en la mesa</p>
+            </div>
+            <button type="button" class="btn-close-scanner" id="btnCloseScanner" aria-label="Cerrar cámara">
+              ✕ Cerrar
+            </button>
+          </div>
+
+          <div class="camera-container" id="cameraBox">
+            <video id="qrVideo" playsinline webkit-playsinline muted autoplay></video>
+            <div class="scan-target-overlay">
+              <div class="scan-target-box"></div>
+            </div>
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <div class="cam-circle-icon">📷</div>
+              <p id="cameraStatusText">Preparando cámara...</p>
+            </div>
+          </div>
+
+          <!-- Canvas oculto para decodificar QR -->
+          <canvas id="qrCanvas" class="hidden"></canvas>
+
+          <div class="scanner-actions">
+            <button type="button" class="btn-main-action" id="btnToggleCamera">
+              📷 Encender cámara
+            </button>
+
+            <label for="qrFileInput" class="btn-alt-action">
+              🖼️ Tomar foto al código (opción alternativa)
+            </label>
+            <input type="file" id="qrFileInput" accept="image/*" capture="environment" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Cuadrícula grande e intuitiva de las 8 mesas (2 columnas x 4 filas) -->
         <div class="quick-tables-box">
           <div class="section-header-row">
-            <span class="quick-tables-title">Selecciona una mesa (1 - 8)</span>
-            <span class="quick-tables-hint">Toca para abrir</span>
+            <span class="quick-tables-title">O elige una mesa tocando su cuadro</span>
           </div>
           <nav class="table-tabs" id="tableTabs" aria-label="Selector de 8 mesas"></nav>
         </div>
 
-        <div class="divider-line"></div>
-
-        <!-- Encabezado del Escáner -->
-        <div class="orange-header-box scanner-title-box">
-          <div class="header-text-side">
-            <span class="table-label">LECTOR ÓPTICO</span>
-            <h2>Escáner QR</h2>
-            <p class="table-counter">Apunta al código QR de la mesa</p>
-          </div>
-          <div class="scanner-icon-badge">📷</div>
-        </div>
-
-        <!-- Visor de cámara -->
-        <div class="camera-container" id="cameraBox">
-          <video id="qrVideo" playsinline webkit-playsinline muted autoplay></video>
-          <div class="scan-target-overlay">
-            <div class="scan-target-box"></div>
-          </div>
-          <div class="camera-placeholder" id="cameraPlaceholder">
-            <div class="cam-circle-icon">📷</div>
-            <p id="cameraStatusText">Presiona "Iniciar Cámara QR" para escanear</p>
-          </div>
-        </div>
-
-        <!-- Canvas oculto para decodificar QR -->
-        <canvas id="qrCanvas" class="hidden"></canvas>
-
-        <div class="scanner-actions">
-          <button type="button" class="btn-main-action" id="btnToggleCamera">
-            📷 Iniciar Cámara QR
-          </button>
-
-          <label for="qrFileInput" class="btn-alt-action">
-            🖼️ Escanear con Cámara Nativa / Foto
-          </label>
-          <input type="file" id="qrFileInput" accept="image/*" capture="environment" class="hidden" />
-        </div>
-
-        <!-- Herramientas de Respaldo a Prueba de Fallos -->
-        <div class="backup-tools">
-          <button type="button" class="btn-backup" id="btnExportBackup">
-            💾 Descargar Respaldo
-          </button>
-          <label for="importBackupInput" class="btn-backup">
-            📂 Restaurar Respaldo
-          </label>
-          <input type="file" id="importBackupInput" accept=".json" class="hidden" />
-        </div>
-        <div class="reset-tools">
-          <button type="button" class="btn-reset-all" id="btnResetAll">
-            🔄 Reiniciar Todo
+        <!-- Acceso discreto a opciones avanzadas (respaldo y reinicio) -->
+        <div class="advanced-footer">
+          <button type="button" class="btn-open-settings" id="btnOpenSettings">
+            ⚙️ Opciones avanzadas (Respaldo y Reinicio)
           </button>
         </div>
       </section>
 
-      <!-- VISTA 2: RESULTADO DE LA MESA (DETALLE Y LISTA DE INVITADOS) -->
+      <!-- VISTA 2: DETALLE DE MESA Y LISTA DE INVITADOS -->
       <section id="resultView" class="result-section hidden">
         <div class="result-top-bar">
           <button type="button" class="btn-return-scan" id="btnBackToScan">
-            ← Escáner / Inicio
+            ← Ver todas las mesas
           </button>
-          <span class="scan-status-tag" id="scanPill">✅ Mesa Cargada</span>
+          <span class="scan-status-tag" id="scanPill">📍 Mesa 1</span>
         </div>
 
-        <!-- Barra rápida removida para evitar cambios accidentales de mesa -->
-
-        <!-- Recuadro de Número de Mesa + QR al lado -->
+        <!-- Encabezado de la mesa con QR ampliable -->
         <div class="orange-header-box table-detail-header">
           <div class="header-text-side">
-            <span class="table-label">CONTROL DE ASISTENCIA</span>
+            <span class="table-label">LISTA DE ASISTENCIA</span>
             <h2 id="tableTitle">Mesa 1</h2>
-            <p class="table-counter" id="tableCounter">0 de 0 confirmados</p>
+            <p class="table-counter" id="tableCounter">0 de 12 llegaron</p>
             <div class="table-mini-progress">
               <div class="table-mini-fill" id="tableProgressBar" style="width: 0%"></div>
             </div>
           </div>
-          <div class="header-qr-side" id="qrContainer" title="Toca para ampliar el código QR">
+          <button type="button" class="header-qr-side" id="qrContainer" title="Toca para ver el código QR en grande">
             <img id="tableQrImg" src="qr/1.png" alt="Código QR de la mesa" />
-            <span class="qr-zoom-hint">🔍 Ampliar</span>
-          </div>
+            <span class="qr-zoom-hint">🔍 Ver QR</span>
+          </button>
         </div>
 
-        <!-- Lista de invitados de la mesa para confirmar -->
+        <!-- Filtros sencillos para encontrar rápido quién falta -->
+        <div class="filter-bar" role="tablist" aria-label="Filtrar invitados">
+          <button type="button" class="filter-chip active" id="filterAll" data-filter="all">
+            Todos (12)
+          </button>
+          <button type="button" class="filter-chip" id="filterPending" data-filter="pending">
+            Faltan (12)
+          </button>
+          <button type="button" class="filter-chip" id="filterConfirmed" data-filter="confirmed">
+            Llegaron (0)
+          </button>
+        </div>
+
+        <!-- Lista de invitados -->
         <div class="guest-list-container">
           <div class="guest-list-toolbar">
-            <span class="guest-list-label">Invitados de la mesa</span>
-            <div class="toolbar-buttons">
-              <button type="button" class="btn-edit-guests" id="btnToggleEdit">
-                ✏️ Editar
-              </button>
-            </div>
+            <span class="guest-list-label">Toca un nombre para confirmar</span>
+            <button type="button" class="btn-edit-guests" id="btnToggleEdit">
+              ↩️ Corregir error
+            </button>
           </div>
 
-          <!-- Lista interactiva de invitados -->
+          <!-- Aviso visible solo cuando el modo corrección está encendido -->
+          <div class="edit-mode-banner hidden" id="editModeBanner">
+            <strong>Modo corrección activo:</strong> toca a un invitado que ya llegó si necesitas quitar su marca.
+          </div>
+
           <ul class="guest-list" id="guestList"></ul>
 
           <!-- Confirmar Mesa Completa (al final) -->
           <button type="button" class="btn-confirm-all-bottom" id="btnConfirmAllTable">
-            ✓ Confirmar Mesa Completa
+            ✓ Confirmar a todos los que faltan
           </button>
         </div>
       </section>
     </main>
 
-    <!-- MODAL DE DOBLE CONFIRMACIÓN AL MARCAR INVITADO O MESA -->
-    <div class="confirm-modal hidden" id="confirmModal" role="dialog" aria-modal="true">
+    <!-- MODAL DE DOBLE CONFIRMACIÓN -->
+    <div class="confirm-modal hidden" id="confirmModal" role="dialog" aria-modal="true"
+      aria-labelledby="confirmModalTitle">
       <div class="confirm-modal-card">
         <div class="confirm-icon" id="confirmModalIcon">✅</div>
-        <h3 id="confirmModalTitle">Confirmar Asistencia</h3>
-        <p id="confirmModalMessage">¿Confirmas la llegada de este invitado?</p>
+        <h3 id="confirmModalTitle">Confirmar llegada</h3>
+        <p id="confirmModalMessage"></p>
         <div class="confirm-modal-actions">
           <button type="button" class="btn-confirm-cancel" id="btnConfirmCancel">
             Cancelar
@@ -198,14 +212,60 @@
     </div>
 
     <!-- MODAL PARA VER EL CÓDIGO QR EN GRANDE -->
-    <div class="qr-modal hidden" id="qrModal">
+    <div class="qr-modal hidden" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="modalTableTitle">
       <div class="qr-modal-card">
-        <span class="modal-subtitle">CÓDIGO QR OFICIAL</span>
+        <span class="modal-subtitle">CÓDIGO QR DE LA MESA</span>
         <h3 id="modalTableTitle">Mesa 1</h3>
         <div class="qr-modal-img-wrapper">
-          <img id="modalQrImg" src="" alt="Código QR Ampliado" />
+          <img id="modalQrImg" src="" alt="Código QR ampliado" />
         </div>
-        <button type="button" class="btn-close-modal" id="btnCloseModal">Cerrar vista</button>
+        <button type="button" class="btn-close-modal" id="btnCloseModal">Cerrar</button>
+      </div>
+    </div>
+
+    <!-- MODAL PARA ASOCIAR UN QR DESCONOCIDO SIN USAR PROMPT() -->
+    <div class="confirm-modal hidden" id="unknownQrModal" role="dialog" aria-modal="true">
+      <div class="confirm-modal-card">
+        <div class="confirm-icon">❓</div>
+        <h3>Código QR no reconocido</h3>
+        <p>Este código no coincide con una mesa guardada. Si pertenece a una mesa, tócala aquí para recordarlo:</p>
+        <span class="unknown-qr-code" id="unknownQrText"></span>
+        <div class="unknown-qr-grid" id="unknownQrTablesGrid"></div>
+        <button type="button" class="btn-confirm-cancel full-width" id="btnUnknownQrCancel">
+          Cancelar y seguir escaneando
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL DE OPCIONES AVANZADAS (RESPALDO Y REINICIO) -->
+    <div class="confirm-modal hidden" id="settingsModal" role="dialog" aria-modal="true"
+      aria-labelledby="settingsModalTitle">
+      <div class="confirm-modal-card settings-modal-card">
+        <div class="confirm-icon">⚙️</div>
+        <h3 id="settingsModalTitle">Opciones avanzadas</h3>
+        <p class="settings-desc">Tu progreso se guarda automáticamente en este teléfono, incluso sin internet.</p>
+
+        <div class="offline-pill" id="storageStatusBadge">
+          🛡️ Guardado automático activo
+        </div>
+
+        <div class="settings-actions">
+          <button type="button" class="btn-settings-item" id="btnExportBackup">
+            💾 Guardar o enviar copia de respaldo
+          </button>
+          <label for="importBackupInput" class="btn-settings-item">
+            📂 Cargar copia de respaldo anterior
+          </label>
+          <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden" />
+
+          <div class="divider-line"></div>
+
+          <button type="button" class="btn-reset-all" id="btnResetAll">
+            🔄 Borrar todo y empezar de cero
+          </button>
+        </div>
+
+        <button type="button" class="btn-close-modal" id="btnCloseSettings">Cerrar</button>
       </div>
     </div>
 
@@ -213,25 +273,27 @@
     <div class="confirm-modal hidden" id="resetModal" role="dialog" aria-modal="true">
       <div class="confirm-modal-card">
         <div class="confirm-icon">🔒</div>
-        <h3>Reiniciar Todo</h3>
-        <p>Se borrarán <strong>TODOS</strong> los datos de asistencia y se regresará al estado original. Esta acción no
-          se puede deshacer.</p>
-        <input type="password" id="resetPasswordInput" placeholder="Contraseña de seguridad"
-          class="reset-password-input" autocomplete="off" inputmode="numeric" />
-        <p class="reset-error hidden" id="resetError">❌ Contraseña incorrecta</p>
+        <h3>Empezar de cero</h3>
+        <p>Se borrarán <strong>TODAS</strong> las asistencias registradas. Escribe la clave de seguridad para confirmar:
+        </p>
+        <input type="password" id="resetPasswordInput" placeholder="Clave (4 números)" class="reset-password-input"
+          autocomplete="off" inputmode="numeric" />
+        <p class="reset-error hidden" id="resetError">❌ Clave incorrecta, intenta de nuevo</p>
         <div class="confirm-modal-actions">
           <button type="button" class="btn-confirm-cancel" id="btnResetCancel">
             Cancelar
           </button>
           <button type="button" class="btn-confirm-accept uncheck-mode" id="btnResetConfirm">
-            🔄 Reiniciar
+            🔄 Borrar todo
           </button>
         </div>
       </div>
     </div>
 
-    <!-- AVISO FLOTANTE DE GUARDADO (TOAST) -->
-    <div class="save-toast hidden" id="saveToast">🛡️ Guardado en memoria segura</div>
+    <!-- AVISO FLOTANTE (TOAST) -->
+    <div class="save-toast hidden" id="saveToast" role="status" aria-live="polite">
+      ✅ Guardado correctamente
+    </div>
   </div>
 
   <script src="app.js"></script>

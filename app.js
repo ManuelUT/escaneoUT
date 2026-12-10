@@ -1,12 +1,27 @@
 const TOTAL_MESAS = 8;
-const STORAGE_KEY = 'control_mesas_invitados_v6_real';
-const STORAGE_BACKUP_KEY = 'control_mesas_invitados_v6_real_backup';
-const LEGACY_STORAGE_KEY = 'control_mesas_invitados_v5_8mesas';
-const QR_MAP_KEY = 'mapa_codigos_qr_mesas_v6_real';
+const STORAGE_KEY = 'control_mesas_invitados_v7_real';
+const STORAGE_BACKUP_KEY = 'control_mesas_invitados_v7_real_backup';
+const STORAGE_META_KEY = 'control_mesas_invitados_v7_meta';
+const LEGACY_STORAGE_KEY = 'control_mesas_invitados_v6_real';
+const QR_MAP_KEY = 'mapa_codigos_qr_mesas_v7_real';
 const IDB_NAME = 'MesasQRFailSafeDB';
 const IDB_STORE = 'estado_mesas_store';
+const IDB_KEY = 'estado_actual_8mesas_v7';
+const RESET_PASSWORD = '1234';
 
-// Datos iniciales de las 8 mesas con nombres reales
+// Códigos QR oficiales predefinidos (carpeta qr/1.png a qr/8.png)
+const QR_PREDEFINIDOS = {
+  'QR01-ALPHA-9F8E7D6C': 1,
+  'ID_02_BRAVO_7749201_X89_SISTEMA': 2,
+  'CODIGO#03#CHARLIE#551928374650918273': 3,
+  'DELTA::04::Z9Y8X7W6V5U4T3S2R1Q0::OK': 4,
+  'ECHO-05-1029384756-ABCDEF9876543210-VERIFICADO-5': 5,
+  'FOXTROT_06_MNBVCXZLKJHGFDSAPOIUYTREWQ_660011': 6,
+  'GOLF/07/99887766554433221100/HASH-7F3E9A1B8C2D4E6F0A': 7,
+  'HOTEL*08*CLAVE*445566*SEGURIDAD*MAXIMA*CONTROL*88888888': 8
+};
+
+// Datos iniciales de las 8 mesas (96 invitados)
 const MESAS_INICIALES = {
   1: {
     numero: 1,
@@ -17,7 +32,7 @@ const MESAS_INICIALES = {
       { id: 'm1-3', nombre: 'Candelaria Ruiz', presente: false, hora: null },
       { id: 'm1-4', nombre: 'Berenice Sosa', presente: false, hora: null },
       { id: 'm1-5', nombre: 'Judit Sosa', presente: false, hora: null },
-      { id: 'm1-6', nombre: 'Carlos Midense', presente: false, hora: null },
+      { id: 'm1-6', nombre: 'Geovany Esquivel', presente: false, hora: null },
       { id: 'm1-7', nombre: 'Marcos Esquivel', presente: false, hora: null },
       { id: 'm1-8', nombre: 'Aleida Esquivel', presente: false, hora: null },
       { id: 'm1-9', nombre: 'Mariana Midense', presente: false, hora: null },
@@ -41,7 +56,7 @@ const MESAS_INICIALES = {
       { id: 'm2-9', nombre: 'Naydi Interian', presente: false, hora: null },
       { id: 'm2-10', nombre: 'María Yah', presente: false, hora: null },
       { id: 'm2-11', nombre: 'Alberto Interian', presente: false, hora: null },
-      { id: 'm2-12', nombre: 'Zully Chimal', presente: false, hora: null }
+      { id: 'm2-12', nombre: 'Yahaira Escamilla', presente: false, hora: null }
     ]
   },
   3: {
@@ -50,52 +65,70 @@ const MESAS_INICIALES = {
     invitados: [
       { id: 'm3-1', nombre: 'Santos Chan', presente: false, hora: null },
       { id: 'm3-2', nombre: 'Flor Romero', presente: false, hora: null },
-      { id: 'm3-3', nombre: 'Jazmín Roa', presente: false, hora: null },
-      { id: 'm3-4', nombre: 'Juan Pablo Ku', presente: false, hora: null },
-      { id: 'm3-5', nombre: 'Mili Hernández', presente: false, hora: null },
-      { id: 'm3-6', nombre: 'Pedro Caamal', presente: false, hora: null },
-      { id: 'm3-7', nombre: 'Jazmin Caamal', presente: false, hora: null },
-      { id: 'm3-8', nombre: 'Benjamin Escovedo', presente: false, hora: null },
-      { id: 'm3-9', nombre: 'Wendy Chan', presente: false, hora: null },
-      { id: 'm3-10', nombre: 'Cristofher Romero', presente: false, hora: null },
-      { id: 'm3-11', nombre: 'Jose Romero', presente: false, hora: null },
-      { id: 'm3-12', nombre: 'Lucia Del Carmen', presente: false, hora: null }
+      { id: 'm3-3', nombre: 'Wendy Chan', presente: false, hora: null },
+      { id: 'm3-4', nombre: 'Cristofer Romero', presente: false, hora: null },
+      { id: 'm3-5', nombre: 'Jazmin Roa', presente: false, hora: null },
+      { id: 'm3-6', nombre: 'Juan Pablo Ku', presente: false, hora: null },
+      { id: 'm3-7', nombre: 'Mili Hernández', presente: false, hora: null },
+      { id: 'm3-8', nombre: 'José Romero', presente: false, hora: null },
+      { id: 'm3-9', nombre: 'Lucia Del Carmen', presente: false, hora: null },
+      { id: 'm3-10', nombre: 'Pedro Caamal', presente: false, hora: null },
+      { id: 'm3-11', nombre: 'Jazmin Caamal', presente: false, hora: null },
+      { id: 'm3-12', nombre: 'Benjamin Escobedo', presente: false, hora: null }
     ]
   },
   4: {
     numero: 4,
     qr: 'qr/4.png',
     invitados: [
-      { id: 'm4-1', nombre: 'María Ek', presente: false, hora: null },
-      { id: 'm4-2', nombre: 'Antonio Ku', presente: false, hora: null },
-      { id: 'm4-3', nombre: 'Lizeth Ku', presente: false, hora: null },
-      { id: 'm4-4', nombre: 'Gloria Chacón', presente: false, hora: null }
+      { id: 'm4-1', nombre: 'Luis Santos', presente: false, hora: null },
+      { id: 'm4-2', nombre: 'Gaby Domínguez', presente: false, hora: null },
+      { id: 'm4-3', nombre: 'Russel Antonio Sierra', presente: false, hora: null },
+      { id: 'm4-4', nombre: 'Natalia Ale', presente: false, hora: null },
+      { id: 'm4-5', nombre: 'Anastacia González', presente: false, hora: null },
+      { id: 'm4-6', nombre: 'Prf. Edgardo Gilberto Medina Rodríguez', presente: false, hora: null },
+      { id: 'm4-7', nombre: 'Acompañante', presente: false, hora: null },
+      { id: 'm4-8', nombre: 'Mtr. Ernesto Jesús Mena Acevedo', presente: false, hora: null },
+      { id: 'm4-9', nombre: 'Acompañante', presente: false, hora: null },
+      { id: 'm4-10', nombre: 'Gobernador', presente: false, hora: null },
+      { id: 'm4-11', nombre: 'Acompañante', presente: false, hora: null },
+      { id: 'm4-12', nombre: 'Ana Alonzo', presente: false, hora: null }
     ]
   },
   5: {
     numero: 5,
     qr: 'qr/5.png',
     invitados: [
-      { id: 'm5-1', nombre: 'Bernardino Hau', presente: false, hora: null },
-      { id: 'm5-2', nombre: 'Liliana Interian', presente: false, hora: null },
-      { id: 'm5-3', nombre: 'Carlos Paredes', presente: false, hora: null },
-      { id: 'm5-4', nombre: 'Jorge Caamal', presente: false, hora: null },
-      { id: 'm5-5', nombre: 'Yamily Moen', presente: false, hora: null },
-      { id: 'm5-6', nombre: 'Yoselin Trinidad', presente: false, hora: null },
-      { id: 'm5-7', nombre: 'Suemi Días', presente: false, hora: null },
-      { id: 'm5-8', nombre: 'Jorge Domínguez', presente: false, hora: null },
-      { id: 'm5-9', nombre: 'Kevin May', presente: false, hora: null },
-      { id: 'm5-10', nombre: 'Yazmin Kituc', presente: false, hora: null },
-      { id: 'm5-11', nombre: 'Lisset Yam', presente: false, hora: null },
-      { id: 'm5-12', nombre: 'Rafael Moen', presente: false, hora: null }
+      { id: 'm5-1', nombre: 'Rafael Maen', presente: false, hora: null },
+      { id: 'm5-2', nombre: 'Jorge Caamal', presente: false, hora: null },
+      { id: 'm5-3', nombre: 'Yamile Moen', presente: false, hora: null },
+      { id: 'm5-4', nombre: 'Yoselin Trinidad', presente: false, hora: null },
+      { id: 'm5-5', nombre: 'Bernardo Hau', presente: false, hora: null },
+      { id: 'm5-6', nombre: 'Liliana Interian', presente: false, hora: null },
+      { id: 'm5-7', nombre: 'Carlos Paredes', presente: false, hora: null },
+      { id: 'm5-8', nombre: 'Kevin May', presente: false, hora: null },
+      { id: 'm5-9', nombre: 'Yazmin Kituc', presente: false, hora: null },
+      { id: 'm5-10', nombre: 'Suemi Días', presente: false, hora: null },
+      { id: 'm5-11', nombre: 'Jorge Domínguez', presente: false, hora: null },
+      { id: 'm5-12', nombre: 'Lisset Yam', presente: false, hora: null }
     ]
   },
   6: {
     numero: 6,
     qr: 'qr/6.png',
     invitados: [
-      { id: 'm6-1', nombre: 'Rodé Mis Ek', presente: false, hora: null },
-      { id: 'm6-2', nombre: 'Luis Sandoval', presente: false, hora: null }
+      { id: 'm6-1', nombre: 'Carlos Valentin', presente: false, hora: null },
+      { id: 'm6-2', nombre: 'Laura Vázquez', presente: false, hora: null },
+      { id: 'm6-3', nombre: 'Carlos Gonzales', presente: false, hora: null },
+      { id: 'm6-4', nombre: 'Victoria Yam', presente: false, hora: null },
+      { id: 'm6-5', nombre: 'Francisco Monforte', presente: false, hora: null },
+      { id: 'm6-6', nombre: 'Ángela Vázquez', presente: false, hora: null },
+      { id: 'm6-7', nombre: 'María Ek', presente: false, hora: null },
+      { id: 'm6-8', nombre: 'Antonio Puc', presente: false, hora: null },
+      { id: 'm6-9', nombre: 'Lizeth Ku', presente: false, hora: null },
+      { id: 'm6-10', nombre: 'Zulli Chimal', presente: false, hora: null },
+      { id: 'm6-11', nombre: 'Clari Ku', presente: false, hora: null },
+      { id: 'm6-12', nombre: 'Mailen Chimal', presente: false, hora: null }
     ]
   },
   7: {
@@ -104,16 +137,16 @@ const MESAS_INICIALES = {
     invitados: [
       { id: 'm7-1', nombre: 'María Ojeda', presente: false, hora: null },
       { id: 'm7-2', nombre: 'David Salazar', presente: false, hora: null },
-      { id: 'm7-3', nombre: 'Aracelly Solís', presente: false, hora: null },
-      { id: 'm7-4', nombre: 'Mayra Castillo', presente: false, hora: null },
-      { id: 'm7-5', nombre: 'Ricardo Tun', presente: false, hora: null },
-      { id: 'm7-6', nombre: 'Cielo Xool', presente: false, hora: null },
-      { id: 'm7-7', nombre: 'Luis Ramires', presente: false, hora: null },
+      { id: 'm7-3', nombre: 'Rodé Miss', presente: false, hora: null },
+      { id: 'm7-4', nombre: 'Luis Sandoval', presente: false, hora: null },
+      { id: 'm7-5', nombre: 'Bilma Ramírez', presente: false, hora: null },
+      { id: 'm7-6', nombre: 'Alexander Briceño', presente: false, hora: null },
+      { id: 'm7-7', nombre: 'Luis Ramírez', presente: false, hora: null },
       { id: 'm7-8', nombre: 'Yolanda Ucan', presente: false, hora: null },
-      { id: 'm7-9', nombre: 'Bilma Ramires', presente: false, hora: null },
-      { id: 'm7-10', nombre: 'Alexander Briceño', presente: false, hora: null },
-      { id: 'm7-11', nombre: 'Yoana Cauich', presente: false, hora: null },
-      { id: 'm7-12', nombre: 'María Marín', presente: false, hora: null }
+      { id: 'm7-9', nombre: 'Ricardo Tuz', presente: false, hora: null },
+      { id: 'm7-10', nombre: 'Cielo Xool', presente: false, hora: null },
+      { id: 'm7-11', nombre: 'Aracelly Solís', presente: false, hora: null },
+      { id: 'm7-12', nombre: 'Mayra Castillo', presente: false, hora: null }
     ]
   },
   8: {
@@ -121,38 +154,48 @@ const MESAS_INICIALES = {
     qr: 'qr/8.png',
     invitados: [
       { id: 'm8-1', nombre: 'Miguel Varguez', presente: false, hora: null },
-      { id: 'm8-2', nombre: 'Goretty Nahual', presente: false, hora: null },
-      { id: 'm8-3', nombre: 'Pascual Ucan', presente: false, hora: null },
-      { id: 'm8-4', nombre: 'Angelica Dzib', presente: false, hora: null },
-      { id: 'm8-5', nombre: 'Miguel Peña', presente: false, hora: null },
-      { id: 'm8-6', nombre: 'Carol Carzo', presente: false, hora: null },
-      { id: 'm8-7', nombre: 'Josefa Peña', presente: false, hora: null },
-      { id: 'm8-8', nombre: 'Abraham Sánchez', presente: false, hora: null },
-      { id: 'm8-9', nombre: 'Leydi May', presente: false, hora: null },
-      { id: 'm8-10', nombre: 'María Cocom', presente: false, hora: null },
-      { id: 'm8-11', nombre: 'Roberto Flores', presente: false, hora: null },
-      { id: 'm8-12', nombre: 'Yarely Martines', presente: false, hora: null }
+      { id: 'm8-2', nombre: 'Goretty Nahuat', presente: false, hora: null },
+      { id: 'm8-3', nombre: 'María Cocom', presente: false, hora: null },
+      { id: 'm8-4', nombre: 'Roberto Flores', presente: false, hora: null },
+      { id: 'm8-5', nombre: 'Yarely Martínez', presente: false, hora: null },
+      { id: 'm8-6', nombre: 'Pascual Ucan', presente: false, hora: null },
+      { id: 'm8-7', nombre: 'Angelica Dzib', presente: false, hora: null },
+      { id: 'm8-8', nombre: 'Miguel Peña', presente: false, hora: null },
+      { id: 'm8-9', nombre: 'Josefa Peña', presente: false, hora: null },
+      { id: 'm8-10', nombre: 'Carol Corzo', presente: false, hora: null },
+      { id: 'm8-11', nombre: 'Abraham Sánchez', presente: false, hora: null },
+      { id: 'm8-12', nombre: 'Leydi May', presente: false, hora: null }
     ]
   }
 };
 
+// Estado global de la app
+let ultimaActualizacion = leerTimestampLocal();
 let estadoMesas = cargarDatosConVerificacion();
 let mapaQrMesas = cargarMapaQr();
 let mesaActual = 1;
-let modoEdicion = false; // true = modo para desconfirmar invitados
+let modoEdicion = false;
+let filtroInvitados = 'all'; // 'all' | 'pending' | 'confirmed'
 let accionConfirmacionPendiente = null;
 let toastTimer = null;
+let audioCtxGlobal = null;
+let qrDesconocidoPendiente = null;
+let reanudarCamaraAlCerrarModalQr = false;
 
 // Variables de control de cámara
 let videoStream = null;
 let escaneando = false;
 let animFrameId = null;
+let ultimoEscaneoMs = 0;
 
 // Referencias del DOM
 const customLogoImg = document.getElementById('customLogoImg');
 const defaultBlocksLogo = document.getElementById('defaultBlocksLogo');
 const scannerView = document.getElementById('scannerView');
 const resultView = document.getElementById('resultView');
+const btnOpenScanner = document.getElementById('btnOpenScanner');
+const scannerPanel = document.getElementById('scannerPanel');
+const btnCloseScanner = document.getElementById('btnCloseScanner');
 const qrVideo = document.getElementById('qrVideo');
 const qrCanvas = document.getElementById('qrCanvas');
 const cameraPlaceholder = document.getElementById('cameraPlaceholder');
@@ -171,10 +214,20 @@ const tableQrImg = document.getElementById('tableQrImg');
 const qrContainer = document.getElementById('qrContainer');
 const guestList = document.getElementById('guestList');
 const globalStats = document.getElementById('globalStats');
+const globalPendingStats = document.getElementById('globalPendingStats');
 const globalProgressBar = document.getElementById('globalProgressBar');
 const btnConfirmAllTable = document.getElementById('btnConfirmAllTable');
 const btnToggleEdit = document.getElementById('btnToggleEdit');
+const editModeBanner = document.getElementById('editModeBanner');
+
+const filterAll = document.getElementById('filterAll');
+const filterPending = document.getElementById('filterPending');
+const filterConfirmed = document.getElementById('filterConfirmed');
+const filterChips = [filterAll, filterPending, filterConfirmed];
+
+const searchBarWrapper = document.getElementById('searchBarWrapper');
 const searchInput = document.getElementById('searchInput');
+const btnClearSearch = document.getElementById('btnClearSearch');
 const searchResults = document.getElementById('searchResults');
 
 const confirmModal = document.getElementById('confirmModal');
@@ -188,12 +241,67 @@ const qrModal = document.getElementById('qrModal');
 const modalTableTitle = document.getElementById('modalTableTitle');
 const modalQrImg = document.getElementById('modalQrImg');
 const btnCloseModal = document.getElementById('btnCloseModal');
-const saveToast = document.getElementById('saveToast');
+
+const unknownQrModal = document.getElementById('unknownQrModal');
+const unknownQrText = document.getElementById('unknownQrText');
+const unknownQrTablesGrid = document.getElementById('unknownQrTablesGrid');
+const btnUnknownQrCancel = document.getElementById('btnUnknownQrCancel');
+
+const btnOpenSettings = document.getElementById('btnOpenSettings');
+const settingsModal = document.getElementById('settingsModal');
+const btnCloseSettings = document.getElementById('btnCloseSettings');
 const btnExportBackup = document.getElementById('btnExportBackup');
 const importBackupInput = document.getElementById('importBackupInput');
 
+const btnResetAll = document.getElementById('btnResetAll');
+const resetModal = document.getElementById('resetModal');
+const resetPasswordInput = document.getElementById('resetPasswordInput');
+const resetError = document.getElementById('resetError');
+const btnResetCancel = document.getElementById('btnResetCancel');
+const btnResetConfirm = document.getElementById('btnResetConfirm');
+
+const saveToast = document.getElementById('saveToast');
+
 /* ==========================================================================
-   CARGADOR INTELIGENTE DE LOGO (DETECTA CARPETA logo/ O icons/ Y .jpg O .png)
+   UTILIDADES DE TEXTO Y SEGURIDAD
+   ========================================================================== */
+
+function normalizarTexto(texto) {
+  return String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function escaparHtml(texto) {
+  return String(texto || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function obtenerReferenciaAcompanante(listaInvitados, indice) {
+  const actual = listaInvitados[indice];
+  if (!actual || normalizarTexto(actual.nombre) !== 'acompanante') return '';
+  if (indice > 0) {
+    const anterior = listaInvitados[indice - 1];
+    if (anterior && normalizarTexto(anterior.nombre) !== 'acompanante') {
+      return `De: ${anterior.nombre}`;
+    }
+  }
+  return '';
+}
+
+function obtenerHoraActual() {
+  const ahora = new Date();
+  return ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+/* ==========================================================================
+   CARGADOR DE LOGO PERSONALIZADO
    ========================================================================== */
 
 function inicializarLogoPersonalizado() {
@@ -226,79 +334,96 @@ function inicializarLogoPersonalizado() {
 }
 
 /* ==========================================================================
-   MOTOR DE PERSISTENCIA A PRUEBA DE FALLOS (8 MESAS)
+   MOTOR DE PERSISTENCIA A PRUEBA DE FALLOS (8 MESAS + TIMESTAMP)
    ========================================================================== */
 
-// Normaliza cualquier objeto de mesas (por ejemplo, respaldos anteriores de 10 mesas) a exactamente 8 mesas
+function leerTimestampLocal() {
+  try {
+    const meta = JSON.parse(localStorage.getItem(STORAGE_META_KEY));
+    if (meta && typeof meta.updatedAt === 'number') return meta.updatedAt;
+  } catch (_) { }
+  return 0;
+}
+
+function guardarTimestampLocal(ts) {
+  try {
+    localStorage.setItem(STORAGE_META_KEY, JSON.stringify({ updatedAt: ts }));
+  } catch (_) { }
+}
+
 function normalizarAOchoMesas(datos) {
   if (!datos || typeof datos !== 'object') return null;
   const normalizado = {};
+
   for (let i = 1; i <= TOTAL_MESAS; i++) {
-    if (!datos[i] || !Array.isArray(datos[i].invitados)) {
+    const mesa = datos[i];
+    if (!mesa || !Array.isArray(mesa.invitados) || mesa.invitados.length === 0) {
       return null;
     }
+
+    const invitadosLimpios = [];
+    for (let idx = 0; idx < mesa.invitados.length; idx++) {
+      const inv = mesa.invitados[idx];
+      if (!inv || typeof inv !== 'object' || typeof inv.nombre !== 'string' || !inv.nombre.trim()) {
+        return null;
+      }
+      invitadosLimpios.push({
+        id: typeof inv.id === 'string' && inv.id.trim() ? inv.id.trim() : `m${i}-${idx + 1}`,
+        nombre: inv.nombre.trim(),
+        presente: Boolean(inv.presente),
+        hora: typeof inv.hora === 'string' && inv.hora.trim() ? inv.hora.trim() : null
+      });
+    }
+
     normalizado[i] = {
       numero: i,
       qr: `qr/${i}.png`,
-      invitados: datos[i].invitados
+      invitados: invitadosLimpios
     };
   }
   return normalizado;
 }
 
-function esEstructuraValida(datos) {
-  return normalizarAOchoMesas(datos) !== null;
+function contarTotalInvitados(mapaMesas) {
+  return Object.values(mapaMesas).reduce((sum, m) => sum + m.invitados.length, 0);
 }
 
 function cargarDatosConVerificacion() {
-  // Contar invitados esperados en MESAS_INICIALES
-  const totalEsperado = Object.values(MESAS_INICIALES).reduce(
-    (sum, m) => sum + m.invitados.length, 0
-  );
+  const totalEsperado = contarTotalInvitados(MESAS_INICIALES);
 
-  // 1. Intentar leer almacenamiento principal
+  // 1. Almacenamiento principal
   try {
     const primario = normalizarAOchoMesas(JSON.parse(localStorage.getItem(STORAGE_KEY)));
-    if (primario) {
-      const totalGuardado = Object.values(primario).reduce(
-        (sum, m) => sum + m.invitados.length, 0
-      );
-      // Solo usar datos guardados si tienen la misma cantidad de invitados
-      if (totalGuardado === totalEsperado) return primario;
+    if (primario && contarTotalInvitados(primario) === totalEsperado) {
+      return primario;
     }
   } catch (e) {
     console.warn('Fallo en almacenamiento primario:', e);
   }
 
-  // 2. Intentar espejo secundario
+  // 2. Espejo secundario
   try {
     const espejo = normalizarAOchoMesas(JSON.parse(localStorage.getItem(STORAGE_BACKUP_KEY)));
-    if (espejo) {
-      const totalEspejo = Object.values(espejo).reduce(
-        (sum, m) => sum + m.invitados.length, 0
-      );
-      if (totalEspejo === totalEsperado) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(espejo));
-        return espejo;
-      }
+    if (espejo && contarTotalInvitados(espejo) === totalEsperado) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(espejo));
+      return espejo;
     }
   } catch (e) {
     console.warn('Fallo en espejo secundario:', e);
   }
 
-  // 3. Limpiar datos obsoletos y cargar los datos frescos
+  // 3. Limpiar datos obsoletos y crear estado limpio
   try {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(STORAGE_BACKUP_KEY);
     localStorage.removeItem(LEGACY_STORAGE_KEY);
-  } catch (_) {}
+  } catch (_) { }
 
-  // 4. Cargar las 8 mesas con los nombres reales
   const datosNuevos = JSON.parse(JSON.stringify(MESAS_INICIALES));
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(datosNuevos));
     localStorage.setItem(STORAGE_BACKUP_KEY, JSON.stringify(datosNuevos));
-  } catch (_) {}
+  } catch (_) { }
   return datosNuevos;
 }
 
@@ -319,11 +444,16 @@ function abrirBaseIndexedDB() {
   });
 }
 
-async function guardarEnIndexedDB(datos) {
+async function guardarEnIndexedDB(datos, ts) {
   try {
     const db = await abrirBaseIndexedDB();
-    const tx = db.transaction(IDB_STORE, 'readwrite');
-    tx.objectStore(IDB_STORE).put(datos, 'estado_actual_8mesas');
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put({ mesas: datos, updatedAt: ts }, IDB_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
   } catch (err) {
     console.warn('No se pudo sincronizar en IndexedDB:', err);
   }
@@ -331,24 +461,41 @@ async function guardarEnIndexedDB(datos) {
 
 async function sincronizarDesdeIndexedDBAlIniciar() {
   try {
+    const totalEsperado = contarTotalInvitados(MESAS_INICIALES);
     const db = await abrirBaseIndexedDB();
-    const tx = db.transaction(IDB_STORE, 'readonly');
-    const req = tx.objectStore(IDB_STORE).get('estado_actual_8mesas');
-    req.onsuccess = () => {
-      const datosIdb = normalizarAOchoMesas(req.result);
-      if (datosIdb) {
-        const confirmadosLocal = contarConfirmadosTotales(estadoMesas);
-        const confirmadosIdb = contarConfirmadosTotales(datosIdb);
-        if (confirmadosIdb > confirmadosLocal) {
+    const registro = await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+
+    if (registro) {
+      // Soportar tanto formato nuevo { mesas, updatedAt } como el formato anterior directo
+      const rawMesas = registro.mesas ? registro.mesas : registro;
+      const idbUpdatedAt = typeof registro.updatedAt === 'number' ? registro.updatedAt : 0;
+      const datosIdb = normalizarAOchoMesas(rawMesas);
+
+      if (datosIdb && contarTotalInvitados(datosIdb) === totalEsperado) {
+        const usarIdbPorFecha = idbUpdatedAt > ultimaActualizacion;
+        const usarIdbPorRescate =
+          ultimaActualizacion === 0 &&
+          idbUpdatedAt === 0 &&
+          contarConfirmadosTotales(datosIdb) > contarConfirmadosTotales(estadoMesas);
+
+        if (usarIdbPorFecha || usarIdbPorRescate) {
           estadoMesas = datosIdb;
-          guardarDatosAPruebaDeFallos(false);
+          ultimaActualizacion = idbUpdatedAt || Date.now();
+          guardarDatosAPruebaDeFallos(false, ultimaActualizacion);
           renderizarTodo();
+          return;
         }
-      } else {
-        guardarEnIndexedDB(estadoMesas);
       }
-    };
-  } catch (_) {}
+    }
+
+    guardarEnIndexedDB(estadoMesas, ultimaActualizacion);
+  } catch (_) { }
 }
 
 function contarConfirmadosTotales(mapaMesas) {
@@ -359,100 +506,158 @@ function contarConfirmadosTotales(mapaMesas) {
   return total;
 }
 
-function guardarDatosAPruebaDeFallos(mostrarNotificacion = true) {
+function guardarDatosAPruebaDeFallos(mostrarNotificacion = true, tsForzado = null) {
   const normalizado = normalizarAOchoMesas(estadoMesas);
   if (!normalizado) return;
   estadoMesas = normalizado;
+  ultimaActualizacion = tsForzado !== null ? tsForzado : Date.now();
 
   const serializado = JSON.stringify(estadoMesas);
   try {
     localStorage.setItem(STORAGE_KEY, serializado);
     localStorage.setItem(STORAGE_BACKUP_KEY, serializado);
-    storageStatusBadge.textContent = '🛡️ Guardado Seguro';
+    guardarTimestampLocal(ultimaActualizacion);
+    storageStatusBadge.textContent = '🛡️ Guardado automático activo';
   } catch (err) {
     console.error('Error en localStorage:', err);
-    storageStatusBadge.textContent = '⚠️ Memoria IDB';
+    storageStatusBadge.textContent = '⚠️ Guardado en memoria alterna';
   }
 
-  guardarEnIndexedDB(estadoMesas);
+  guardarEnIndexedDB(estadoMesas, ultimaActualizacion);
 
   if (mostrarNotificacion) {
-    mostrarToast('🛡️ Asistencia confirmada y guardada');
+    mostrarToast('✅ Guardado correctamente');
   }
 }
 
-function mostrarToast(texto) {
+function mostrarToast(texto, duracionMs = 2600) {
   saveToast.textContent = texto;
   saveToast.classList.remove('hidden');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     saveToast.classList.add('hidden');
-  }, 2200);
+  }, duracionMs);
 }
 
 if (navigator.storage && navigator.storage.persist) {
   navigator.storage.persist().then((concedido) => {
     if (concedido) {
-      storageStatusBadge.textContent = '🛡️ Memoria Protegida';
+      storageStatusBadge.textContent = '🛡️ Memoria protegida activa';
     }
   });
 }
 
-window.addEventListener('pagehide', () => guardarDatosAPruebaDeFallos(false));
+window.addEventListener('pagehide', () => {
+  detenerCamara();
+  guardarDatosAPruebaDeFallos(false, ultimaActualizacion);
+});
+
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
-    guardarDatosAPruebaDeFallos(false);
+    detenerCamara();
+    guardarDatosAPruebaDeFallos(false, ultimaActualizacion);
   }
 });
 
 /* ==========================================================================
-   SISTEMA DE DOBLE CONFIRMACIÓN AL CONFIRMAR INVITADO O MESA
+   SONIDO Y VIBRACIÓN (CON AUDIO CONTEXT REUTILIZABLE)
    ========================================================================== */
 
-function obtenerHoraActual() {
-  const ahora = new Date();
-  return ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function emitirConfirmacionSonora() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtxGlobal || audioCtxGlobal.state === 'closed') {
+      audioCtxGlobal = new AudioCtx();
+    }
+    if (audioCtxGlobal.state === 'suspended') {
+      audioCtxGlobal.resume();
+    }
+
+    const osc = audioCtxGlobal.createOscillator();
+    const gain = audioCtxGlobal.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, audioCtxGlobal.currentTime);
+    gain.gain.setValueAtTime(0.14, audioCtxGlobal.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtxGlobal.currentTime + 0.14);
+    osc.connect(gain);
+    gain.connect(audioCtxGlobal.destination);
+    osc.start();
+    osc.stop(audioCtxGlobal.currentTime + 0.14);
+  } catch (_) { }
+
+  if (navigator.vibrate) {
+    navigator.vibrate(100);
+  }
 }
 
-function solicitarConfirmacionInvitado(numMesa, invitado) {
+/* ==========================================================================
+   SISTEMA DE DOBLE CONFIRMACIÓN
+   ========================================================================== */
+
+function abrirModalConfirmacion({ icono, titulo, mensajeHtml, textoAceptar, esDestructivo = false, onAceptar }) {
+  confirmModalIcon.textContent = icono;
+  confirmModalTitle.textContent = titulo;
+  confirmModalMessage.innerHTML = mensajeHtml;
+  btnConfirmAccept.textContent = textoAceptar;
+  btnConfirmAccept.classList.toggle('uncheck-mode', esDestructivo);
+  accionConfirmacionPendiente = onAceptar;
+  confirmModal.classList.remove('hidden');
+}
+
+function cerrarModalConfirmacion() {
+  accionConfirmacionPendiente = null;
+  confirmModal.classList.add('hidden');
+}
+
+function solicitarConfirmacionInvitado(numMesa, invitado, referencia = '') {
   const mesa = estadoMesas[numMesa];
   if (!mesa) return;
 
-  // Si ya está confirmado y NO estamos en modo edición → bloqueado
-  if (invitado.presente && !modoEdicion) return;
-
-  if (!invitado.presente) {
-    // Confirmar llegada
-    confirmModalIcon.textContent = '✅';
-    confirmModalTitle.textContent = 'Confirmar Invitado';
-    confirmModalMessage.innerHTML = `¿Confirmas la llegada de <strong>${invitado.nombre}</strong> en la <strong>Mesa ${numMesa}</strong>?`;
-    btnConfirmAccept.textContent = '✅ Sí, confirmar llegada';
-    btnConfirmAccept.classList.remove('uncheck-mode');
-
-    accionConfirmacionPendiente = () => {
-      invitado.presente = true;
-      invitado.hora = `Llegó ${obtenerHoraActual()}`;
-      emitirConfirmacionSonora();
-      guardarDatosAPruebaDeFallos(true);
-      renderizarTodo();
-    };
-  } else {
-    // Desconfirmar (solo en modo edición)
-    confirmModalIcon.textContent = '⚠️';
-    confirmModalTitle.textContent = 'Quitar Confirmación';
-    confirmModalMessage.innerHTML = `<strong>${invitado.nombre}</strong> (Mesa ${numMesa}) ya está confirmado${invitado.hora ? ` (${invitado.hora})` : ''}.<br><br>¿Seguro que deseas desmarcar su asistencia?`;
-    btnConfirmAccept.textContent = 'Sí, desmarcar';
-    btnConfirmAccept.classList.add('uncheck-mode');
-
-    accionConfirmacionPendiente = () => {
-      invitado.presente = false;
-      invitado.hora = null;
-      guardarDatosAPruebaDeFallos(true);
-      renderizarTodo();
-    };
+  // Si ya llegó y NO está activo el modo corrección, guiar amablemente al usuario
+  if (invitado.presente && !modoEdicion) {
+    const horaTxt = invitado.hora ? ` (${invitado.hora})` : '';
+    mostrarToast(`✅ ${invitado.nombre} ya llegó${horaTxt}. Para desmarcar, toca "Corregir error" arriba.`, 3500);
+    btnToggleEdit.classList.remove('hint-pulse');
+    void btnToggleEdit.offsetWidth;
+    btnToggleEdit.classList.add('hint-pulse');
+    return;
   }
 
-  confirmModal.classList.remove('hidden');
+  const nombreSeguro = escaparHtml(invitado.nombre);
+  const refHtml = referencia ? `<br><small>(${escaparHtml(referencia)})</small>` : '';
+
+  if (!invitado.presente) {
+    abrirModalConfirmacion({
+      icono: '✅',
+      titulo: 'Confirmar llegada',
+      mensajeHtml: `¿Ya llegó <strong>${nombreSeguro}</strong>${refHtml}<br>en la <strong>Mesa ${numMesa}</strong>?`,
+      textoAceptar: 'Sí, ya llegó',
+      esDestructivo: false,
+      onAceptar: () => {
+        invitado.presente = true;
+        invitado.hora = `Llegó ${obtenerHoraActual()}`;
+        emitirConfirmacionSonora();
+        guardarDatosAPruebaDeFallos(true);
+        renderizarTodo();
+      }
+    });
+  } else {
+    const horaSeguro = invitado.hora ? ` (${escaparHtml(invitado.hora)})` : '';
+    abrirModalConfirmacion({
+      icono: '↩️',
+      titulo: 'Quitar marca de llegada',
+      mensajeHtml: `<strong>${nombreSeguro}</strong>${refHtml} ya estaba marcado${horaSeguro}.<br><br>¿Quieres regresarlo a "Falta por llegar"?`,
+      textoAceptar: 'Sí, quitar marca',
+      esDestructivo: true,
+      onAceptar: () => {
+        invitado.presente = false;
+        invitado.hora = null;
+        guardarDatosAPruebaDeFallos(true);
+        renderizarTodo();
+      }
+    });
+  }
 }
 
 btnConfirmAllTable.addEventListener('click', () => {
@@ -460,49 +665,44 @@ btnConfirmAllTable.addEventListener('click', () => {
   const faltantes = datosMesa.invitados.filter((i) => !i.presente);
 
   if (faltantes.length === 0) {
-    mostrarToast(`✅ Todos en la Mesa ${mesaActual} ya están confirmados`);
+    mostrarToast(`✅ Todos en la Mesa ${mesaActual} ya llegaron`);
     return;
   }
 
-  confirmModalIcon.textContent = '👥';
-  confirmModalTitle.textContent = `Confirmar Mesa ${mesaActual} Completa`;
-  confirmModalMessage.innerHTML = `¿Estás seguro de que <strong>TODOS los ${faltantes.length} invitados restantes</strong> de la <strong>Mesa ${mesaActual}</strong> ya llegaron?<br><br>Esta acción confirmará a todos los que faltan.`;
-  btnConfirmAccept.textContent = `✅ Sí, todos llegaron`;
-  btnConfirmAccept.classList.remove('uncheck-mode');
-
-  accionConfirmacionPendiente = () => {
-    const hora = obtenerHoraActual();
-    datosMesa.invitados.forEach((inv) => {
-      if (!inv.presente) {
-        inv.presente = true;
-        inv.hora = `Llegó ${hora}`;
-      }
-    });
-    emitirConfirmacionSonora();
-    guardarDatosAPruebaDeFallos(true);
-    renderizarTodo();
-  };
-
-  confirmModal.classList.remove('hidden');
+  abrirModalConfirmacion({
+    icono: '👥',
+    titulo: `Confirmar toda la Mesa ${mesaActual}`,
+    mensajeHtml: `¿Ya llegaron los <strong>${faltantes.length} invitados que faltan</strong> de la <strong>Mesa ${mesaActual}</strong>?`,
+    textoAceptar: 'Sí, todos llegaron',
+    esDestructivo: false,
+    onAceptar: () => {
+      const hora = obtenerHoraActual();
+      datosMesa.invitados.forEach((inv) => {
+        if (!inv.presente) {
+          inv.presente = true;
+          inv.hora = `Llegó ${hora}`;
+        }
+      });
+      emitirConfirmacionSonora();
+      guardarDatosAPruebaDeFallos(true);
+      renderizarTodo();
+    }
+  });
 });
 
-btnConfirmCancel.addEventListener('click', () => {
-  accionConfirmacionPendiente = null;
-  confirmModal.classList.add('hidden');
-});
+btnConfirmCancel.addEventListener('click', cerrarModalConfirmacion);
 
 btnConfirmAccept.addEventListener('click', () => {
-  if (typeof accionConfirmacionPendiente === 'function') {
-    accionConfirmacionPendiente();
+  const accion = accionConfirmacionPendiente;
+  cerrarModalConfirmacion();
+  if (typeof accion === 'function') {
+    accion();
   }
-  accionConfirmacionPendiente = null;
-  confirmModal.classList.add('hidden');
 });
 
 confirmModal.addEventListener('click', (e) => {
   if (e.target === confirmModal) {
-    accionConfirmacionPendiente = null;
-    confirmModal.classList.add('hidden');
+    cerrarModalConfirmacion();
   }
 });
 
@@ -514,14 +714,14 @@ function cargarMapaQr() {
   try {
     const guardado = localStorage.getItem(QR_MAP_KEY);
     if (guardado) return JSON.parse(guardado);
-  } catch (_) {}
+  } catch (_) { }
   return {};
 }
 
 function guardarMapaQr() {
   try {
     localStorage.setItem(QR_MAP_KEY, JSON.stringify(mapaQrMesas));
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function configurarImagenQr(imgElement, numMesa) {
@@ -550,16 +750,12 @@ async function indexarImagenesQrLocales() {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
   for (let num = 1; num <= TOTAL_MESAS; num++) {
-    const rutas = [`qr/${num}.png`, `qr/${num}.jpg`, `resultado/${num}.png`, `${num}.png`];
-    for (const ruta of rutas) {
-      try {
-        const textoDecodificado = await decodificarImagenUrl(ruta, canvas, ctx);
-        if (textoDecodificado) {
-          mapaQrMesas[textoDecodificado.trim()] = num;
-          break;
-        }
-      } catch (_) {}
-    }
+    try {
+      const textoDecodificado = await decodificarImagenUrl(`qr/${num}.png`, canvas, ctx);
+      if (textoDecodificado && !QR_PREDEFINIDOS[textoDecodificado.trim()]) {
+        mapaQrMesas[textoDecodificado.trim()] = num;
+      }
+    } catch (_) { }
   }
   guardarMapaQr();
 }
@@ -585,6 +781,10 @@ function resolverMesaDesdeTextoQr(textoRaw) {
   if (!textoRaw) return null;
   const limpio = textoRaw.trim();
 
+  if (QR_PREDEFINIDOS[limpio]) {
+    return QR_PREDEFINIDOS[limpio];
+  }
+
   if (mapaQrMesas[limpio]) {
     const mapeada = Number(mapaQrMesas[limpio]);
     if (mapeada >= 1 && mapeada <= TOTAL_MESAS) return mapeada;
@@ -607,57 +807,87 @@ function resolverMesaDesdeTextoQr(textoRaw) {
   return null;
 }
 
-function emitirConfirmacionSonora() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    gain.gain.setValueAtTime(0.15, ctx.currentTime);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.12);
-  } catch (_) {}
+function mostrarModalQrDesconocido(textoQr, veniaDeCamaraEnVivo) {
+  qrDesconocidoPendiente = textoQr.trim();
+  reanudarCamaraAlCerrarModalQr = veniaDeCamaraEnVivo;
+  unknownQrText.textContent = qrDesconocidoPendiente;
 
-  if (navigator.vibrate) {
-    navigator.vibrate(120);
+  unknownQrTablesGrid.innerHTML = '';
+  for (let num = 1; num <= TOTAL_MESAS; num++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-assign-table';
+    btn.textContent = `Mesa ${num}`;
+    btn.addEventListener('click', () => {
+      mapaQrMesas[qrDesconocidoPendiente] = num;
+      guardarMapaQr();
+      qrDesconocidoPendiente = null;
+      reanudarCamaraAlCerrarModalQr = false;
+      unknownQrModal.classList.add('hidden');
+      emitirConfirmacionSonora();
+      cerrarPanelEscaner();
+      abrirMesa(num, true);
+    });
+    unknownQrTablesGrid.appendChild(btn);
   }
+
+  unknownQrModal.classList.remove('hidden');
 }
 
-function procesarQrDetectado(textoQr) {
-  let numMesa = resolverMesaDesdeTextoQr(textoQr);
+function cerrarModalQrDesconocido() {
+  unknownQrModal.classList.add('hidden');
+  qrDesconocidoPendiente = null;
+  if (reanudarCamaraAlCerrarModalQr && escaneando) {
+    ultimoEscaneoMs = performance.now() + 600;
+    animFrameId = requestAnimationFrame(escanearCuadroVideo);
+  }
+  reanudarCamaraAlCerrarModalQr = false;
+}
+
+btnUnknownQrCancel.addEventListener('click', cerrarModalQrDesconocido);
+unknownQrModal.addEventListener('click', (e) => {
+  if (e.target === unknownQrModal) cerrarModalQrDesconocido();
+});
+
+function procesarQrDetectado(textoQr, veniaDeCamaraEnVivo = false) {
+  const numMesa = resolverMesaDesdeTextoQr(textoQr);
 
   if (!numMesa) {
-    const respuesta = prompt(
-      `Código QR detectado: "${textoQr}"\n\n¿A qué número de mesa (1 al 8) pertenece este QR?`,
-      '1'
-    );
-    const numUsuario = Number(respuesta);
-    if (numUsuario >= 1 && numUsuario <= TOTAL_MESAS) {
-      mapaQrMesas[textoQr.trim()] = numUsuario;
-      guardarMapaQr();
-      numMesa = numUsuario;
-    } else {
-      return;
-    }
+    mostrarModalQrDesconocido(textoQr, veniaDeCamaraEnVivo);
+    return;
   }
 
   emitirConfirmacionSonora();
-  detenerCamara();
+  cerrarPanelEscaner();
   abrirMesa(numMesa, true);
 }
+
+/* ==========================================================================
+   NAVEGACIÓN Y CÁMARA QR
+   ========================================================================== */
+
+function abrirPanelEscaner() {
+  scannerPanel.classList.remove('hidden');
+  btnOpenScanner.classList.add('hidden');
+  iniciarCamara();
+}
+
+function cerrarPanelEscaner() {
+  detenerCamara();
+  scannerPanel.classList.add('hidden');
+  btnOpenScanner.classList.remove('hidden');
+}
+
+btnOpenScanner.addEventListener('click', abrirPanelEscaner);
+btnCloseScanner.addEventListener('click', cerrarPanelEscaner);
 
 function abrirMesa(numMesa, desdeQr = false) {
   if (!estadoMesas[numMesa]) return;
   mesaActual = Number(numMesa);
 
-  // Siempre resetear modo edición al abrir una mesa
-  modoEdicion = false;
-  btnToggleEdit.textContent = '✏️ Editar';
-  btnToggleEdit.classList.remove('edit-active');
+  // Resetear modo corrección y filtro al abrir una mesa
+  establecerModoEdicion(false);
+  establecerFiltro('all');
 
   scannerView.classList.add('hidden');
   resultView.classList.remove('hidden');
@@ -668,16 +898,18 @@ function abrirMesa(numMesa, desdeQr = false) {
 }
 
 function volverAlEscaner() {
+  establecerModoEdicion(false);
   resultView.classList.add('hidden');
   scannerView.classList.remove('hidden');
   renderizarTodo();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function iniciarCamara() {
   if (escaneando) return;
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    cameraStatusText.textContent = 'Usa el botón "Escanear con Cámara Nativa / Foto" abajo.';
+    cameraStatusText.textContent = 'Tu navegador no permite cámara en vivo. Toca "Tomar foto al código" abajo.';
     return;
   }
 
@@ -694,12 +926,13 @@ async function iniciarCamara() {
 
     escaneando = true;
     cameraPlaceholder.classList.add('hidden');
-    btnToggleCamera.textContent = '⏹️ Detener Cámara';
+    btnToggleCamera.textContent = '⏹️ Pausar cámara';
+    btnToggleCamera.classList.add('stop-mode');
 
     escanearCuadroVideo();
   } catch (err) {
     console.warn('Cámara directa no disponible:', err);
-    cameraStatusText.textContent = 'Sin permiso en vivo. Usa "Escanear con Cámara Nativa / Foto" abajo.';
+    cameraStatusText.textContent = 'No se pudo abrir la cámara en vivo. Toca "Tomar foto al código" abajo.';
   }
 }
 
@@ -715,28 +948,40 @@ function detenerCamara() {
   }
   qrVideo.srcObject = null;
   cameraPlaceholder.classList.remove('hidden');
-  cameraStatusText.textContent = 'Presiona "Iniciar Cámara QR" para escanear';
-  btnToggleCamera.textContent = '📷 Iniciar Cámara QR';
+  cameraStatusText.textContent = 'Toca "Encender cámara" para escanear';
+  btnToggleCamera.textContent = '📷 Encender cámara';
+  btnToggleCamera.classList.remove('stop-mode');
 }
 
-function escanearCuadroVideo() {
+function escanearCuadroVideo(ahora = 0) {
   if (!escaneando) return;
 
-  if (qrVideo.readyState === qrVideo.HAVE_ENOUGH_DATA) {
-    const ctx = qrCanvas.getContext('2d', { willReadFrequently: true });
-    qrCanvas.width = qrVideo.videoWidth;
-    qrCanvas.height = qrVideo.videoHeight;
-    ctx.drawImage(qrVideo, 0, 0, qrCanvas.width, qrCanvas.height);
+  // Limitar a ~12 fps y escalar a máx 640px para cuidar CPU y batería
+  if (qrVideo.readyState === qrVideo.HAVE_ENOUGH_DATA && ahora - ultimoEscaneoMs >= 80) {
+    ultimoEscaneoMs = ahora;
+    const vw = qrVideo.videoWidth;
+    const vh = qrVideo.videoHeight;
 
-    if (typeof jsQR !== 'undefined') {
-      const imageData = ctx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
-      const code = jsQR(imageData.data, imageData.width, imageData.height, {
-        inversionAttempts: 'dontInvert'
-      });
+    if (vw > 0 && vh > 0) {
+      const escala = Math.min(1, 640 / Math.max(vw, vh));
+      const w = Math.max(1, Math.round(vw * escala));
+      const h = Math.max(1, Math.round(vh * escala));
 
-      if (code && code.data) {
-        procesarQrDetectado(code.data);
-        return;
+      const ctx = qrCanvas.getContext('2d', { willReadFrequently: true });
+      qrCanvas.width = w;
+      qrCanvas.height = h;
+      ctx.drawImage(qrVideo, 0, 0, w, h);
+
+      if (typeof jsQR !== 'undefined') {
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const code = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: 'dontInvert'
+        });
+
+        if (code && code.data) {
+          procesarQrDetectado(code.data, true);
+          return;
+        }
       }
     }
   }
@@ -752,20 +997,27 @@ qrFileInput.addEventListener('change', (e) => {
   reader.onload = () => {
     const img = new Image();
     img.onload = () => {
+      const escala = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * escala));
+      const h = Math.max(1, Math.round(img.height * escala));
+
       const ctx = qrCanvas.getContext('2d', { willReadFrequently: true });
-      qrCanvas.width = img.width;
-      qrCanvas.height = img.height;
-      ctx.drawImage(img, 0, 0);
+      qrCanvas.width = w;
+      qrCanvas.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
 
       if (typeof jsQR !== 'undefined') {
-        const imageData = ctx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+        const imageData = ctx.getImageData(0, 0, w, h);
         const code = jsQR(imageData.data, imageData.width, imageData.height);
         if (code && code.data) {
-          procesarQrDetectado(code.data);
+          procesarQrDetectado(code.data, false);
         } else {
-          alert('No se detectó un código QR válido en la imagen. Intenta acercar más la cámara.');
+          mostrarToast('⚠️ No se detectó ningún código QR. Acerca más la foto e intenta de nuevo.', 3500);
         }
       }
+    };
+    img.onerror = () => {
+      mostrarToast('⚠️ No se pudo leer la foto seleccionada.', 3000);
     };
     img.src = reader.result;
   };
@@ -782,7 +1034,7 @@ btnToggleCamera.addEventListener('click', () => {
 });
 
 btnBackToScan.addEventListener('click', () => {
-  detenerCamara();
+  cerrarPanelEscaner();
   volverAlEscaner();
 });
 
@@ -797,23 +1049,69 @@ function renderizarPestanas() {
     const mesa = estadoMesas[num];
     const presentes = mesa.invitados.filter((i) => i.presente).length;
     const total = mesa.invitados.length;
-    const completa = total > 0 && presentes === total;
+    const faltan = total - presentes;
+    const completa = total > 0 && faltan === 0;
+    const porcentaje = total > 0 ? Math.round((presentes / total) * 100) : 0;
 
-    // Botón en la cuadrícula principal (4x2)
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `tab-btn ${completa ? 'table-complete' : ''}`;
+    btn.className = `tab-btn ${completa ? 'table-complete' : presentes > 0 ? 'table-partial' : ''}`;
+
+    const estadoTexto = completa
+      ? '✓ ¡Mesa completa!'
+      : faltan === 1
+        ? 'Falta 1 invitado'
+        : `Faltan ${faltan} invitados`;
+
     btn.innerHTML = `
-      <span class="tab-btn-title">Mesa ${num}</span>
-      <span class="tab-btn-count">${completa ? '✓ ' : ''}${presentes}/${total}</span>
+      <div class="tab-btn-top">
+        <span class="tab-btn-title">Mesa ${num}</span>
+        <span class="tab-btn-count">${presentes}/${total}</span>
+      </div>
+      <span class="tab-btn-status">${estadoTexto}</span>
+      <div class="tab-btn-bar">
+        <div class="tab-btn-bar-fill" style="width: ${porcentaje}%"></div>
+      </div>
     `;
+
     btn.addEventListener('click', () => {
-      detenerCamara();
+      cerrarPanelEscaner();
       abrirMesa(num, false);
     });
     tableTabs.appendChild(btn);
   }
 }
+
+function establecerFiltro(nuevoFiltro) {
+  filtroInvitados = nuevoFiltro;
+  filterChips.forEach((chip) => {
+    chip.classList.toggle('active', chip.dataset.filter === filtroInvitados);
+  });
+}
+
+filterChips.forEach((chip) => {
+  chip.addEventListener('click', () => {
+    establecerFiltro(chip.dataset.filter);
+    renderizarMesaActual();
+  });
+});
+
+function establecerModoEdicion(activo) {
+  modoEdicion = activo;
+  btnToggleEdit.textContent = modoEdicion ? '✅ Listo' : '↩️ Corregir error';
+  btnToggleEdit.classList.toggle('edit-active', modoEdicion);
+  editModeBanner.classList.toggle('hidden', !modoEdicion);
+}
+
+btnToggleEdit.addEventListener('click', () => {
+  const presentes = estadoMesas[mesaActual].invitados.filter((i) => i.presente).length;
+  if (!modoEdicion && presentes === 0) {
+    mostrarToast('Todavía no hay invitados marcados en esta mesa.');
+    return;
+  }
+  establecerModoEdicion(!modoEdicion);
+  renderizarMesaActual();
+});
 
 function renderizarMesaActual() {
   const datosMesa = estadoMesas[mesaActual];
@@ -821,65 +1119,118 @@ function renderizarMesaActual() {
 
   const presentes = datosMesa.invitados.filter((i) => i.presente).length;
   const total = datosMesa.invitados.length;
-  tableCounter.textContent = `${presentes} de ${total} confirmados`;
+  const faltantes = total - presentes;
+
+  tableCounter.textContent =
+    faltantes === 0
+      ? `¡Los ${total} invitados ya llegaron!`
+      : `${presentes} de ${total} llegaron · Faltan ${faltantes}`;
 
   const porcentajeMesa = total > 0 ? Math.round((presentes / total) * 100) : 0;
   tableProgressBar.style.width = `${porcentajeMesa}%`;
 
+  // Actualizar contadores de filtros
+  filterAll.textContent = `Todos (${total})`;
+  filterPending.textContent = `Faltan (${faltantes})`;
+  filterConfirmed.textContent = `Llegaron (${presentes})`;
+
   configurarImagenQr(tableQrImg, mesaActual);
 
   guestList.innerHTML = '';
-  datosMesa.invitados.forEach((invitado) => {
-    const li = document.createElement('li');
-    const estaConfirmado = invitado.presente;
-    const bloqueado = estaConfirmado && !modoEdicion;
 
-    li.className = `guest-item ${estaConfirmado ? 'checked' : ''} ${bloqueado ? 'locked' : ''}`;
+  const invitadosConIndice = datosMesa.invitados.map((inv, idx) => ({
+    invitado: inv,
+    referencia: obtenerReferenciaAcompanante(datosMesa.invitados, idx)
+  }));
 
-    const leftDiv = document.createElement('div');
-    leftDiv.className = 'guest-left';
-
-    const checkIcon = document.createElement('div');
-    checkIcon.className = 'check-icon';
-    checkIcon.innerHTML = `
-      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-    `;
-
-    const infoDiv = document.createElement('div');
-    infoDiv.className = 'guest-info';
-
-    const nameSpan = document.createElement('span');
-    nameSpan.className = 'guest-name';
-    nameSpan.textContent = invitado.nombre;
-    infoDiv.appendChild(nameSpan);
-
-    if (estaConfirmado && invitado.hora) {
-      const timeSpan = document.createElement('span');
-      timeSpan.className = 'guest-time';
-      timeSpan.textContent = bloqueado ? `🔒 ${invitado.hora}` : `✓ ${invitado.hora}`;
-      infoDiv.appendChild(timeSpan);
-    }
-
-    leftDiv.appendChild(checkIcon);
-    leftDiv.appendChild(infoDiv);
-    li.appendChild(leftDiv);
-
-    if (!bloqueado) {
-      // No confirmado → puede confirmar
-      // O en modo edición y confirmado → puede desconfirmar
-      leftDiv.addEventListener('click', () => {
-        solicitarConfirmacionInvitado(mesaActual, invitado);
-      });
-    }
-
-    guestList.appendChild(li);
+  const filtrados = invitadosConIndice.filter(({ invitado }) => {
+    if (filtroInvitados === 'pending') return !invitado.presente;
+    if (filtroInvitados === 'confirmed') return invitado.presente;
+    return true;
   });
 
-  // Mostrar/ocultar botón de confirmar mesa según si faltan invitados
-  const faltantes = datosMesa.invitados.filter((i) => !i.presente).length;
+  if (filtrados.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'guest-empty-state';
+    empty.textContent =
+      filtroInvitados === 'pending'
+        ? '🎉 ¡Ya llegaron todos los invitados de esta mesa!'
+        : 'Todavía no ha llegado ningún invitado en esta mesa.';
+    guestList.appendChild(empty);
+  } else {
+    filtrados.forEach(({ invitado, referencia }) => {
+      const li = document.createElement('li');
+      const estaConfirmado = invitado.presente;
+      const esDesmarcable = estaConfirmado && modoEdicion;
+
+      li.dataset.guestId = invitado.id;
+      li.className = `guest-item ${estaConfirmado ? 'checked' : ''} ${esDesmarcable ? 'edit-removable' : ''}`;
+
+      const leftDiv = document.createElement('div');
+      leftDiv.className = 'guest-left';
+
+      const checkIcon = document.createElement('div');
+      checkIcon.className = 'check-icon';
+      checkIcon.innerHTML = `
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      `;
+
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'guest-info';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'guest-name';
+      nameSpan.textContent = invitado.nombre;
+      infoDiv.appendChild(nameSpan);
+
+      if (referencia) {
+        const subSpan = document.createElement('span');
+        subSpan.className = 'guest-sub';
+        subSpan.textContent = referencia;
+        infoDiv.appendChild(subSpan);
+      }
+
+      if (estaConfirmado && invitado.hora) {
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'guest-time';
+        timeSpan.textContent = invitado.hora;
+        infoDiv.appendChild(timeSpan);
+      }
+
+      leftDiv.appendChild(checkIcon);
+      leftDiv.appendChild(infoDiv);
+      li.appendChild(leftDiv);
+
+      const actionPill = document.createElement('span');
+      if (!estaConfirmado) {
+        actionPill.className = 'guest-action-pill pending';
+        actionPill.textContent = 'Confirmar';
+      } else if (esDesmarcable) {
+        actionPill.className = 'guest-action-pill remove';
+        actionPill.textContent = 'Quitar';
+      } else {
+        actionPill.className = 'guest-action-pill confirmed';
+        actionPill.textContent = '✓ Llegó';
+      }
+      li.appendChild(actionPill);
+
+      li.addEventListener('click', () => {
+        solicitarConfirmacionInvitado(mesaActual, invitado, referencia);
+      });
+
+      guestList.appendChild(li);
+    });
+  }
+
   btnConfirmAllTable.classList.toggle('hidden', faltantes === 0);
+  if (faltantes > 0) {
+    btnConfirmAllTable.textContent =
+      faltantes === 1
+        ? '✓ Confirmar al último invitado que falta'
+        : `✓ Confirmar a los ${faltantes} que faltan`;
+  }
 }
 
 function renderizarEstadisticasGlobales() {
@@ -891,7 +1242,11 @@ function renderizarEstadisticasGlobales() {
     totalPresentes += mesa.invitados.filter((i) => i.presente).length;
   });
 
-  globalStats.textContent = `${totalPresentes} / ${totalInvitados} confirmados`;
+  const faltantes = totalInvitados - totalPresentes;
+  globalStats.textContent = `${totalPresentes} de ${totalInvitados} llegaron`;
+  globalPendingStats.textContent = faltantes === 0 ? '🎉 ¡Todos llegaron!' : `Faltan ${faltantes}`;
+  globalPendingStats.classList.toggle('all-done', faltantes === 0);
+
   const porcentajeGlobal = totalInvitados > 0 ? Math.round((totalPresentes / totalInvitados) * 100) : 0;
   globalProgressBar.style.width = `${porcentajeGlobal}%`;
 }
@@ -902,39 +1257,85 @@ function renderizarTodo() {
   renderizarEstadisticasGlobales();
 }
 
-btnToggleEdit.addEventListener('click', () => {
-  modoEdicion = !modoEdicion;
-  btnToggleEdit.textContent = modoEdicion ? '✅ Listo' : '✏️ Editar';
-  btnToggleEdit.classList.toggle('edit-active', modoEdicion);
-  renderizarMesaActual();
+/* ==========================================================================
+   BUSCADOR TOLERANTE A ACENTOS CON RESALTADO AUTOMÁTICO
+   ========================================================================== */
+
+function cerrarResultadosBusqueda() {
+  searchResults.classList.add('hidden');
+}
+
+function limpiarBusqueda() {
+  searchInput.value = '';
+  btnClearSearch.classList.add('hidden');
+  cerrarResultadosBusqueda();
+}
+
+btnClearSearch.addEventListener('click', () => {
+  limpiarBusqueda();
+  searchInput.focus();
 });
 
-// Buscador de invitados y mesas (1 a 8)
+document.addEventListener('click', (e) => {
+  if (!searchBarWrapper.contains(e.target)) {
+    cerrarResultadosBusqueda();
+  }
+});
+
+function resaltarInvitadoEnLista(guestId) {
+  requestAnimationFrame(() => {
+    const fila = guestList.querySelector(`[data-guest-id="${CSS.escape(guestId)}"]`);
+    if (fila) {
+      fila.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      fila.classList.remove('highlight-pulse');
+      void fila.offsetWidth;
+      fila.classList.add('highlight-pulse');
+    }
+  });
+}
+
 searchInput.addEventListener('input', () => {
-  const query = searchInput.value.trim().toLowerCase();
+  const queryRaw = searchInput.value;
+  const query = normalizarTexto(queryRaw);
+
+  btnClearSearch.classList.toggle('hidden', queryRaw.length === 0);
+
   if (!query) {
-    searchResults.classList.add('hidden');
+    cerrarResultadosBusqueda();
     return;
   }
 
   const coincidencias = [];
   Object.values(estadoMesas).forEach((mesa) => {
     if (`mesa ${mesa.numero}`.includes(query) || String(mesa.numero) === query) {
+      const presentes = mesa.invitados.filter((i) => i.presente).length;
       coincidencias.push({
         mesa: mesa.numero,
         invitado: null,
-        texto: `📍 Ir a Mesa ${mesa.numero}`,
-        estado: `${mesa.invitados.filter((i) => i.presente).length}/${mesa.invitados.length}`
+        referencia: '',
+        titulo: `📍 Abrir Mesa ${mesa.numero}`,
+        subtitulo: `${presentes} de ${mesa.invitados.length} llegaron`,
+        badge: `Mesa ${mesa.numero}`,
+        completado: presentes === mesa.invitados.length
       });
     }
 
-    mesa.invitados.forEach((inv) => {
-      if (inv.nombre.toLowerCase().includes(query)) {
+    mesa.invitados.forEach((inv, idx) => {
+      const ref = obtenerReferenciaAcompanante(mesa.invitados, idx);
+      const textoBuscable = normalizarTexto(`${inv.nombre} ${ref}`);
+      if (textoBuscable.includes(query)) {
         coincidencias.push({
           mesa: mesa.numero,
           invitado: inv,
-          texto: `${inv.presente ? '✅' : '⭕'} ${inv.nombre}`,
-          estado: `Mesa ${mesa.numero}`
+          referencia: ref,
+          titulo: `${inv.presente ? '✅' : '⭕'} ${inv.nombre}`,
+          subtitulo: ref
+            ? `${ref} · ${inv.presente ? (inv.hora || 'Ya llegó') : 'Falta por llegar'}`
+            : inv.presente
+              ? (inv.hora || 'Ya llegó')
+              : 'Falta por llegar',
+          badge: `Mesa ${mesa.numero}`,
+          completado: inv.presente
         });
       }
     });
@@ -942,25 +1343,46 @@ searchInput.addEventListener('input', () => {
 
   searchResults.innerHTML = '';
   if (coincidencias.length === 0) {
-    searchResults.innerHTML = '<div class="search-result-item">Sin resultados</div>';
+    const vacio = document.createElement('div');
+    vacio.className = 'search-result-empty';
+    vacio.textContent = 'No se encontró ningún invitado o mesa con ese nombre.';
+    searchResults.appendChild(vacio);
   } else {
     coincidencias.forEach((item) => {
-      const row = document.createElement('div');
-      row.className = 'search-result-item';
-      row.innerHTML = `
-        <span>${item.texto}</span>
-        <span class="search-result-badge">${item.estado}</span>
-      `;
-      row.addEventListener('click', () => {
-        searchInput.value = '';
-        searchResults.classList.add('hidden');
-        detenerCamara();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-result-item';
+
+      const mainDiv = document.createElement('div');
+      mainDiv.className = 'search-result-main';
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = item.titulo;
+      mainDiv.appendChild(titleSpan);
+
+      const subSpan = document.createElement('span');
+      subSpan.className = 'search-result-sub';
+      subSpan.textContent = item.subtitulo;
+      mainDiv.appendChild(subSpan);
+
+      const badgeSpan = document.createElement('span');
+      badgeSpan.className = `search-result-badge ${item.completado ? 'done' : ''}`;
+      badgeSpan.textContent = item.badge;
+
+      btn.appendChild(mainDiv);
+      btn.appendChild(badgeSpan);
+
+      btn.addEventListener('click', () => {
+        limpiarBusqueda();
+        cerrarPanelEscaner();
         abrirMesa(item.mesa, false);
         if (item.invitado) {
-          solicitarConfirmacionInvitado(item.mesa, item.invitado);
+          resaltarInvitadoEnLista(item.invitado.id);
+          solicitarConfirmacionInvitado(item.mesa, item.invitado, item.referencia);
         }
       });
-      searchResults.appendChild(row);
+
+      searchResults.appendChild(btn);
     });
   }
 
@@ -968,18 +1390,56 @@ searchInput.addEventListener('input', () => {
 });
 
 /* ==========================================================================
-   EXPORTAR E IMPORTAR RESPALDO MANUAL
+   OPCIONES AVANZADAS: EXPORTAR, IMPORTAR Y REINICIAR
    ========================================================================== */
 
-btnExportBackup.addEventListener('click', () => {
+btnOpenSettings.addEventListener('click', () => {
+  settingsModal.classList.remove('hidden');
+});
+
+btnCloseSettings.addEventListener('click', () => {
+  settingsModal.classList.add('hidden');
+});
+
+settingsModal.addEventListener('click', (e) => {
+  if (e.target === settingsModal) {
+    settingsModal.classList.add('hidden');
+  }
+});
+
+btnExportBackup.addEventListener('click', async () => {
+  const fecha = new Date().toISOString().slice(0, 10);
+  const nombreArchivo = `respaldo-ximbal-8mesas-${fecha}.json`;
   const dataStr = JSON.stringify(estadoMesas, null, 2);
   const blob = new Blob([dataStr], { type: 'application/json' });
+
+  // Si el celular soporta compartir archivos (ej. WhatsApp), ofrecerlo primero
+  try {
+    if (navigator.share && navigator.canShare) {
+      const archivo = new File([blob], nombreArchivo, { type: 'application/json' });
+      if (navigator.canShare({ files: [archivo] })) {
+        await navigator.share({
+          title: 'Respaldo Ximbal - Control de Mesas',
+          text: 'Copia de seguridad de asistencia del evento Ximbal.',
+          files: [archivo]
+        });
+        mostrarToast('💾 Respaldo compartido correctamente');
+        return;
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+
+  // Fallback clásico: descarga directa
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `respaldo-ximbal-8mesas-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = nombreArchivo;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   mostrarToast('💾 Archivo de respaldo descargado');
 });
 
@@ -991,16 +1451,29 @@ importBackupInput.addEventListener('change', (e) => {
   reader.onload = () => {
     try {
       const importado = normalizarAOchoMesas(JSON.parse(reader.result));
-      if (importado) {
-        estadoMesas = importado;
-        guardarDatosAPruebaDeFallos(true);
-        renderizarTodo();
-        mostrarToast('✅ Respaldo restaurado con éxito');
-      } else {
-        alert('El archivo seleccionado no tiene un formato válido para las 8 mesas.');
+      if (!importado) {
+        mostrarToast('⚠️ Ese archivo no es un respaldo válido de Ximbal.', 3500);
+        return;
       }
+
+      const confirmadosRespaldo = contarConfirmadosTotales(importado);
+      settingsModal.classList.add('hidden');
+
+      abrirModalConfirmacion({
+        icono: '📂',
+        titulo: '¿Cargar respaldo?',
+        mensajeHtml: `Este respaldo tiene <strong>${confirmadosRespaldo} invitados confirmados</strong>.<br><br>Reemplazará los datos actuales de este teléfono.`,
+        textoAceptar: 'Sí, cargar respaldo',
+        esDestructivo: false,
+        onAceptar: () => {
+          estadoMesas = importado;
+          guardarDatosAPruebaDeFallos(false);
+          renderizarTodo();
+          mostrarToast('✅ Respaldo cargado con éxito');
+        }
+      });
     } catch (_) {
-      alert('No se pudo leer el archivo de respaldo.');
+      mostrarToast('⚠️ No se pudo leer el archivo seleccionado.', 3200);
     }
   };
   reader.readAsText(file);
@@ -1027,88 +1500,70 @@ qrModal.addEventListener('click', (e) => {
    REINICIO TOTAL CON CONTRASEÑA DE SEGURIDAD
    ========================================================================== */
 
-const RESET_PASSWORD = '1234';
-const btnResetAll = document.getElementById('btnResetAll');
-const resetModal = document.getElementById('resetModal');
-const resetPasswordInput = document.getElementById('resetPasswordInput');
-const resetError = document.getElementById('resetError');
-const btnResetCancel = document.getElementById('btnResetCancel');
-const btnResetConfirm = document.getElementById('btnResetConfirm');
-
 btnResetAll.addEventListener('click', () => {
+  settingsModal.classList.add('hidden');
   resetPasswordInput.value = '';
   resetError.classList.add('hidden');
   resetModal.classList.remove('hidden');
   setTimeout(() => resetPasswordInput.focus(), 150);
 });
 
-btnResetCancel.addEventListener('click', () => {
+function cerrarModalReset() {
   resetModal.classList.add('hidden');
   resetPasswordInput.value = '';
   resetError.classList.add('hidden');
-});
+}
+
+btnResetCancel.addEventListener('click', cerrarModalReset);
 
 resetModal.addEventListener('click', (e) => {
   if (e.target === resetModal) {
-    resetModal.classList.add('hidden');
-    resetPasswordInput.value = '';
-    resetError.classList.add('hidden');
+    cerrarModalReset();
   }
 });
 
 btnResetConfirm.addEventListener('click', () => {
   if (resetPasswordInput.value === RESET_PASSWORD) {
-    // Borrar TODO
     estadoMesas = JSON.parse(JSON.stringify(MESAS_INICIALES));
     mapaQrMesas = {};
 
-    // Limpiar localStorage
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(STORAGE_BACKUP_KEY);
       localStorage.removeItem(LEGACY_STORAGE_KEY);
       localStorage.removeItem(QR_MAP_KEY);
-    } catch (_) {}
+    } catch (_) { }
 
-    // Limpiar IndexedDB
-    (async () => {
-      try {
-        const db = await abrirBaseIndexedDB();
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).clear();
-      } catch (_) {}
-    })();
-
-    // Guardar estado limpio
     guardarDatosAPruebaDeFallos(false);
 
-    // Volver al inicio
-    detenerCamara();
+    cerrarPanelEscaner();
     volverAlEscaner();
-    modoEdicion = false;
-    addGuestForm.classList.add('hidden');
-    btnToggleAdd.textContent = '+ Editar';
-
     renderizarTodo();
-    resetModal.classList.add('hidden');
-    resetPasswordInput.value = '';
-    resetError.classList.add('hidden');
+    cerrarModalReset();
     mostrarToast('🔄 Todo reiniciado correctamente');
   } else {
     resetError.classList.remove('hidden');
     resetPasswordInput.value = '';
     resetPasswordInput.focus();
-    // Vibrar para indicar error
     if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
   }
 });
 
-// Enter en el campo de contraseña
 resetPasswordInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
     btnResetConfirm.click();
   }
+});
+
+// Cerrar modales con tecla Escape (útil en PC/tablets con teclado)
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!confirmModal.classList.contains('hidden')) cerrarModalConfirmacion();
+  else if (!qrModal.classList.contains('hidden')) qrModal.classList.add('hidden');
+  else if (!unknownQrModal.classList.contains('hidden')) cerrarModalQrDesconocido();
+  else if (!settingsModal.classList.contains('hidden')) settingsModal.classList.add('hidden');
+  else if (!resetModal.classList.contains('hidden')) cerrarModalReset();
 });
 
 /* ==========================================================================

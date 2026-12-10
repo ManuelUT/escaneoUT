@@ -1,12 +1,12 @@
 {
   "name": "Ximbal - Control de Mesas",
   "short_name": "Ximbal",
-  "description": "Escáner QR de 8 mesas y control de invitados 100% offline",
+  "description": "Control de asistencia de 8 mesas con escáner QR 100% sin internet",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F5EBD9",
+  "background_color": "#F4E9D7",
   "theme_color": "#4B6A2F",
   "icons": [
     {
